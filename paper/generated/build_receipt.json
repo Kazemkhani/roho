@@ -1,0 +1,25 @@
+{
+  "status": "working draft; not submission-ready",
+  "clean_rebuild": "passed",
+  "compiler": "Tectonic 0.17.0",
+  "pages": 7,
+  "files": {
+    "README.txt": "ccd05baa9ee8e2ef65b5821419d5faade63bfd1ff192b409e9283a2714e253ff",
+    "generated/pilot_table.tex": "32d969f9343373c5c9cab8290b7a71700c7f98dcb777071b31d23b875f34a85a",
+    "main.bbl": "05ca1e46327780b66788c425843abf8d5d3c46e375a68c37fd1437d8b2ba9a22",
+    "main.tex": "5fb75083102fd135b4f5364318c8c88688b8650f69990613958b8daa81b4ee43",
+    "references.bib": "b155e3883f3eec1ec1e34a2ac4ccb4913d5e987e796f294ff067d44dbf753192",
+    "sections/discussion.tex": "408d34d2e810d2974c2441427f5d372c3dcfe6053c2ef82312e4677530bc4e81",
+    "sections/introduction.tex": "82895e35020927306325de8bf331016947a2971fecfdb959d73a13710594e98b",
+    "sections/main_study.tex": "6cc5d6cd3322a1fe7fee44cc23b95cf632fe92ecf29dfcf77ca3531d69e2f472",
+    "sections/method.tex": "f3d42072d7af74e3e7713ded56aaed4596da74cb98c5df83d3fa229a0925b41d",
+    "sections/pilot_results.tex": "ce2ddd4cb39aa8051bb39e14f4285a7db3020cb7db03ac9a77d9369bc03d268f",
+    "sections/related_work.tex": "680504fcfcf6e81db67dd1396f145c45abaa438464a3fbd6e218d42f12de7a8e",
+    "sections/reproducibility.tex": "4417b4af7779b43e9fea51c094d28138d4686bb9602a94a40f1ce695438f0f9b",
+    "sections/retention_theory.tex": "b8ad3d6580cece1b827cac6044e63a820504da0f41af71bbed961a350bd5ea36"
+  },
+  "archive": "dist/roho-manuscript-working-source.zip",
+  "archive_sha256": "d1b7bb06e6dba87616b47c08c7a6d5788e41e2cf89e94ddee4f063746a2681f6",
+  "archive_bytes": 23315,
+  "limits": "Tectonic build verified; not an arXiv-server compile or submission. PDF byte identity is not expected across timestamps."
+}

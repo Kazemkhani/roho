@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Pilot & Slots & Valid & Directed gate & Promoted & Test solved & Task tokens & All tokens\\
+\midrule
+Original & 3 & 0 & 0 & 0 & 3/5 & 602.6 & 20,830\\
+Contract & 12 & 3 & 0 & 0 & 6/10 & 599.6 & 62,672\\
+Finite label & 12 & 6 & 0 & 0 & 4/10 & 698.2 & 87,641\\
+Staged & 12 & 4 & 0 & 0 & 6/10 & 599.1 & 69,185\\
+\bottomrule
+\end{tabular}
+\caption{Completed exploratory pilots. Valid counts distinct candidates within arm/iteration;
+directed gate counts slots reaching the development predicate after common eligibility.
+Every final arm retained H0, allowing a shared test score within each row. Task tokens are
+mean completed input-plus-output tokens per final task. All tokens include baseline, search
+and final evaluation, but exclude separately recorded preflights. Different fixture seeds
+and controller versions prohibit reading these scores as an improvement curve.}
+\label{tab:pilots}
+\end{table*}

@@ -1,0 +1,60 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=0.75in,columnsep=0.24in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx}
+\usepackage{graphicx,xcolor,xurl,titlesec}
+\titleformat{\section}{\large\bfseries\raggedright}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\raggedright}{\thesubsection}{0.7em}{}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[L]{\scriptsize ROHO working draft -- not for submission}%
+  \fancyfoot[R]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\pagestyle{plain}
+\newtheorem{proposition}{Proposition}
+\newcommand{\roho}{\textsc{Roho}}
+\newcommand{\Hbase}{H_0}
+\title{ROHO: Task-Level Regression Constraints\\for Budgeted Agent-Harness Optimization}
+\author{Saksham Mishra \quad Amir Hossein Kazemkhani\\University of Birmingham}
+\date{Working draft, 22 September 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Automatic harness optimization can change how a frozen language model uses
+tools, context and verification. Aggregate task gains need not preserve tasks
+that a previous harness solved. We formulate a controlled comparison of
+aggregate acceptance and paired task-retention gates within a bounded,
+resource-accounted harness search. The proposed study isolates gate type,
+failure-directed component selection and edit size; it does not introduce
+regression testing or harness evolution as new ideas. This working manuscript
+reports the completed feasibility evidence available before the main study.
+Four exploratory pilots with a frozen 1.5-billion-parameter local model retained
+the initial harness in every arm. Successive audits identified invalid proposal
+structures, unsupported failure labels, and structurally valid but behaviorally
+redundant edits. A staged-proposer follow-up produced eight abstentions and four
+valid candidate slots, all rejected for lower training success. No directed
+candidate reached the development acceptance predicate in any completed pilot.
+Consequently, these results establish neither gate superiority nor useful
+self-improvement. We specify the experimental contrast, derive the limited
+finite-set guarantee of retention, and separate proposal validity, operator
+activation and outcome change. The independently grouped main study remains
+unrun. Final empirical claims and submission remain outstanding.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/retention_theory}
+\input{sections/pilot_results}
+\input{sections/main_study}
+\input{sections/discussion}
+{\raggedright\bibliographystyle{plainnat}\bibliography{references}}
+\appendix
+\input{sections/reproducibility}
+\end{document}

@@ -1,0 +1,125 @@
+{
+  "checked_at": "2026-09-21T23:41:41.463Z",
+  "scope": "Software-readiness refresh only; no new model runs",
+  "tests": 113,
+  "archives": [
+    {
+      "label": "Original",
+      "archive": "results/roho-smoke-results.zip",
+      "archive_sha256": "4d0eafcb592394c8e61868537de1eb7b13de0ffb311f6e2582757e9b1f81efbd",
+      "source_sha256": null,
+      "freeze_sha256": "e7f82d744dbf75802ddd34ea9bf3bd513337529af27b712f2cf48e67d4abd228",
+      "arms": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 30,
+      "slots": 3,
+      "valid": 0,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 3,
+      "test_n": 5,
+      "mean_task_tokens": 602.6,
+      "completed_calls": 84,
+      "completed_tokens": 20830
+    },
+    {
+      "label": "Contract",
+      "archive": "results/roho-contract-smoke-results.zip",
+      "archive_sha256": "6b5b45b09735ea57b39b5351350ff25807ba533ad6c302adb2bb73f7fa433a3b",
+      "source_sha256": "ba32136cc39d63ac98cd98d451d07324af55ee79ab0240c158c0d63244f0eae4",
+      "freeze_sha256": "a7fe75fbe85d400c613b972fec5201843714b15b0851e2fbf07903742b10c91b",
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 90,
+      "slots": 12,
+      "valid": 3,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 6,
+      "test_n": 10,
+      "mean_task_tokens": 599.6,
+      "completed_calls": 240,
+      "completed_tokens": 62672
+    },
+    {
+      "label": "Finite label",
+      "archive": "results/roho-enum-smoke-results.zip",
+      "archive_sha256": "e04f3f32c40784eb6e5e6b219281f9815e7a1afda78e3202d975fe15db6ffd80",
+      "source_sha256": "93a174bc377727e34c36f3a5c8527e463364bcc273ff41626121e41d977b5bb4",
+      "freeze_sha256": "3b2b1ac20769121df73884c2d1036fa1c88d45408aca7de2d17d62a36f7332d0",
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 120,
+      "slots": 12,
+      "valid": 6,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 4,
+      "test_n": 10,
+      "mean_task_tokens": 698.2,
+      "completed_calls": 336,
+      "completed_tokens": 87641
+    },
+    {
+      "label": "Staged",
+      "archive": "results/roho-staged-smoke-results.zip",
+      "archive_sha256": "7180e605f1fa75101a2aa126964f90eb9e50705ea06cd164aba984c084b197ab",
+      "source_sha256": "4fa65c7194c7ef65987ea6cca87c095b3d3a351b099f5be02c71026669cd3c87",
+      "freeze_sha256": "3687434ef59b1a75c99915e596a739bb39130891836fc2f31ce7fa2830067316",
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 100,
+      "slots": 12,
+      "valid": 4,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 6,
+      "test_n": 10,
+      "mean_task_tokens": 599.1,
+      "completed_calls": 271,
+      "completed_tokens": 69185
+    }
+  ],
+  "episodes_regraded": 340,
+  "changed_blocks": [
+    "title",
+    "technical_summary",
+    "limitations",
+    "implementation_update",
+    "main_study",
+    "recommendation",
+    "coauthor_questions",
+    "reproducibility"
+  ],
+  "added_blocks": [
+    "benchmark_readiness",
+    "evaluator_readiness",
+    "analysis_readiness"
+  ],
+  "empirical_datasets_unchanged": true,
+  "visual_specifications_unchanged": true,
+  "source_sha256": {
+    "benchmark/REVIEW.md": "ad1b8fde423cb1b769a49121995e7d934e99f05ca645e9550f24065e32a6c482",
+    "EVALUATOR_BOUNDARY.md": "dd4b166ac24d374492daa1cc5de0175e98ece643f29a1e3dd51c50fe9ea5227d",
+    "ANALYSIS_READINESS.md": "5c56afcca730680476129eda469c764ab927c8bc9e0703c4b7154238926416c6"
+  }
+}

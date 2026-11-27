@@ -1,0 +1,104 @@
+% Draft analytical section. Not a standalone manuscript or a novel-theorem claim.
+% Parent document must load amsmath, amssymb, amsthm and define proposition/proof.
+\section{What an empirical retention gate can guarantee}
+\label{sec:retention-theory}
+
+Let $y(x,H)\in\{0,1\}$ denote the outcome of an immutable evaluator for
+task--attempt $x$ under harness $H$. An attempt includes its fixed model revision,
+runtime, decoding configuration and seed. We first assume deterministic outcomes
+under this complete specification. When repeated execution changes outcomes, the
+statements below concern only the recorded attempts, not future executions.
+
+For a finite gate set $G$, write
+$\mathcal{S}_G(H)=\{x\in G:y(x,H)=1\}$ and
+$S_G(H)=|\mathcal{S}_G(H)|/|G|$.
+For an update from $H$ to $H'$, define gained and lost sets
+\[
+\mathcal{G}_G=\mathcal{S}_G(H')\setminus\mathcal{S}_G(H),\qquad
+\mathcal{L}_G=\mathcal{S}_G(H)\setminus\mathcal{S}_G(H').
+\]
+Then the elementary identity
+\begin{equation}
+S_G(H')-S_G(H)=\frac{|\mathcal{G}_G|-|\mathcal{L}_G|}{|G|}
+\label{eq:gain-loss-identity}
+\end{equation}
+shows why aggregate non-decrease is not individual retention. It allows losses
+whenever at least as many cases are newly solved. This identity is motivation,
+not a claimed mathematical contribution.
+
+\begin{proposition}[Retention on a fixed measured set]
+Suppose every accepted transition $H_t\to H_{t+1}$ satisfies
+$\mathcal{L}_G(H_t,H_{t+1})=\varnothing$ on the same fixed gate set with
+unchanged deterministic evaluation. Then
+$\mathcal{S}_G(H_0)\subseteq\mathcal{S}_G(H_T)$ for every finite $T$.
+\end{proposition}
+\begin{proof}
+The gate predicate gives
+$\mathcal{S}_G(H_t)\subseteq\mathcal{S}_G(H_{t+1})$ at each transition.
+Set inclusion is transitive. Rejected proposals leave the incumbent unchanged.
+\end{proof}
+
+The result applies to the measured set only. Changing tasks, evaluator semantics,
+model versions or execution conditions breaks its premises. Rechecking only a
+different subset each round also does not establish the displayed inclusion for
+the original full gate set. If the parent solved no gate case, the empirical
+regression rate has denominator zero and is undefined; it is not evidence of
+perfect retention. Our feasibility procedure requires baseline gate successes.
+
+\paragraph{Unseen-task risk is a separate quantity.}
+For a fixed baseline $H_0$ and task distribution $P$, define
+\[
+R_P(H)=\Pr_{X\sim P}\{y(X,H)=0\mid y(X,H_0)=1\},
+\]
+provided the conditioning event has positive probability. Agreement on a finite
+gate cannot, by itself, bound this conditional risk. If the candidate class
+contains two policies that agree on $G$ but differ on a positive-probability set
+of baseline-solved tasks outside $G$, the gate cannot distinguish their behavior
+on that set. This is an identifiability limitation of finite observations, not a
+claim that every such policy is reachable through ROHO's particular edit language.
+
+\paragraph{Independent audit versus adaptive selection.}
+If a candidate is fixed before an independent audit of $n$ independent
+baseline-solved cases, zero observed losses has the one-sided exact binomial
+upper confidence bound
+\begin{equation}
+u(n,\delta)=1-\delta^{1/n}.
+\label{eq:zero-loss-bound}
+\end{equation}
+Indeed, a policy with loss probability $p$ produces zero losses with probability
+$(1-p)^n$; solving $(1-p)^n=\delta$ gives the bound. For $\delta=0.05$,
+$n=60$ gives approximately $4.87\%$, and $n=299$ is the smallest integer putting
+the bound below $1\%$. These are sample-size illustrations, not observed ROHO
+confidence intervals. Correlated template instances, repeated attempts on one
+task and an adaptively reused development set do not meet the independence and
+fixed-candidate conditions merely because their row count is $n$.
+
+\begin{proposition}[A finite-class qualification]
+Let a candidate class $\mathcal{H}$ of size $M$ and baseline $H_0$ be fixed
+independently of $n$ independent draws from the baseline-success conditional
+distribution. The probability that there exists $H\in\mathcal{H}$ with
+$R_P(H)>\varepsilon$ and zero observed losses is at most
+$M(1-\varepsilon)^n$.
+\end{proposition}
+\begin{proof}
+For each fixed candidate the zero-loss probability is at most
+$(1-\varepsilon)^n$. Apply the union bound over the $M$ candidates.
+\end{proof}
+
+Consequently, a sufficiently small, genuinely predetermined class can support a
+uniform guarantee even if selection within it uses the audit. However, the number
+of candidates actually visited by an adaptive search is not generally the size
+of such an independent class. Substituting the visited count for $M$ would be
+unjustified. A fixed token budget implies a finite language, but that language
+can be so large that the resulting bound is uninformative. We therefore measure
+final anchor regression on a separate frozen test batch rather than presenting
+the development gate as a distribution-wide safety certificate.
+
+\paragraph{Structural budgets are not risk bounds.}
+Our edit budget counts changed logical components. It does not impose a
+Lipschitz relation between edit distance and task outcomes. A one-component
+prompt change can alter all evaluated behaviors, while a configuration change
+may activate on no task. Thus smaller edits and lower structural complexity are
+testable engineering hypotheses, not sufficient conditions for lower regression.
+Assigned changes, runtime activation, task success, losses and computational
+cost must be reported separately.

@@ -1,0 +1,203 @@
+{
+  "archive_sha256": "7180e605f1fa75101a2aa126964f90eb9e50705ea06cd164aba984c084b197ab",
+  "audit": "passed",
+  "baseline": {
+    "dev": {
+      "mean_tokens": 603.6,
+      "n": 5,
+      "success": 0.6
+    },
+    "train": {
+      "mean_tokens": 599.8,
+      "n": 5,
+      "success": 0.6
+    }
+  },
+  "completed_call_tokens": 69185,
+  "completed_generation_seconds": 261.2622006629997,
+  "completed_model_calls": 271,
+  "cost_scope_note": "Preflight recorded separately; excludes setup/load time and any interrupted in-flight call.",
+  "decision_reasons": {
+    "invalid_proposal: proposal_abstained": 8,
+    "training_regression": 4
+  },
+  "development_gate_entries": [],
+  "diagnosis_classes": {
+    "tool_argument": 9
+  },
+  "diagnosis_statuses": {
+    "valid": 9
+  },
+  "directed_development_gate_entries": [],
+  "distinct_evaluated_candidates": 4,
+  "episodes": 100,
+  "feasibility_threshold_met": false,
+  "final_test": {
+    "A": {
+      "anchor_regression": {
+        "lost": 0,
+        "previously_solved": 6,
+        "rate": 0.0
+      },
+      "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82",
+      "mean_tokens": 599.1,
+      "n": 10,
+      "promoted": false,
+      "search_tokens": 0,
+      "solved": 6,
+      "success": 0.6
+    },
+    "B": {
+      "anchor_regression": {
+        "lost": 0,
+        "previously_solved": 6,
+        "rate": 0.0
+      },
+      "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82",
+      "mean_tokens": 599.1,
+      "n": 10,
+      "promoted": false,
+      "search_tokens": 5256,
+      "solved": 6,
+      "success": 0.6
+    },
+    "C": {
+      "anchor_regression": {
+        "lost": 0,
+        "previously_solved": 6,
+        "rate": 0.0
+      },
+      "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82",
+      "mean_tokens": 599.1,
+      "n": 10,
+      "promoted": false,
+      "search_tokens": 9319,
+      "solved": 6,
+      "success": 0.6
+    },
+    "D": {
+      "anchor_regression": {
+        "lost": 0,
+        "previously_solved": 6,
+        "rate": 0.0
+      },
+      "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82",
+      "mean_tokens": 599.1,
+      "n": 10,
+      "promoted": false,
+      "search_tokens": 9319,
+      "solved": 6,
+      "success": 0.6
+    },
+    "E": {
+      "anchor_regression": {
+        "lost": 0,
+        "previously_solved": 6,
+        "rate": 0.0
+      },
+      "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82",
+      "mean_tokens": 599.1,
+      "n": 10,
+      "promoted": false,
+      "search_tokens": 9319,
+      "solved": 6,
+      "success": 0.6
+    }
+  },
+  "freeze_hash": "3687434ef59b1a75c99915e596a739bb39130891836fc2f31ce7fa2830067316",
+  "globally_distinct_candidate_hashes": 2,
+  "limitations": [
+    "One model, one seed, five template families; pilot not main study.",
+    "No causal comparison with the 20 September smoke.",
+    "Schema-validity recorded by frozen runtime; this audit independently checks gates and metering, not tokenizer-level edit diffs or token-size tie-breaks."
+  ],
+  "missing_slots": [],
+  "model": {
+    "device": "cuda:0",
+    "dtype": "float32",
+    "gpu": "Tesla T4",
+    "max_context": 8192,
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "torch": "2.10.0+cu128",
+    "transformers": "4.57.6"
+  },
+  "preflight": {
+    "calls": 1,
+    "seconds": 1.2398981520000234,
+    "tokens": 41
+  },
+  "proposal_abstentions": 8,
+  "proposal_phase_calls": {
+    "hypothesis": 4,
+    "plan": 12,
+    "prompt": 3
+  },
+  "proposals_generated": 12,
+  "recorded_slots": 12,
+  "scheduled_slots": 12,
+  "scope": "staged exploratory feasibility pilot; no inferential conclusions",
+  "source_zip_sha256": "4fa65c7194c7ef65987ea6cca87c095b3d3a351b099f5be02c71026669cd3c87",
+  "usage_by_scope": {
+    "B": {
+      "calls": 19,
+      "input_tokens": 4803,
+      "output_tokens": 453,
+      "seconds": 21.500111094999625
+    },
+    "C": {
+      "calls": 32,
+      "input_tokens": 8737,
+      "output_tokens": 582,
+      "seconds": 30.257113875999494
+    },
+    "D": {
+      "calls": 32,
+      "input_tokens": 8737,
+      "output_tokens": 582,
+      "seconds": 31.24771992000035
+    },
+    "E": {
+      "calls": 32,
+      "input_tokens": 8737,
+      "output_tokens": 582,
+      "seconds": 31.687009194000325
+    },
+    "baseline": {
+      "calls": 26,
+      "input_tokens": 5497,
+      "output_tokens": 520,
+      "seconds": 24.226228432999847
+    },
+    "test-A": {
+      "calls": 26,
+      "input_tokens": 5501,
+      "output_tokens": 490,
+      "seconds": 24.17692692100013
+    },
+    "test-B": {
+      "calls": 26,
+      "input_tokens": 5501,
+      "output_tokens": 490,
+      "seconds": 24.847443887000168
+    },
+    "test-C": {
+      "calls": 26,
+      "input_tokens": 5501,
+      "output_tokens": 490,
+      "seconds": 24.38496146199998
+    },
+    "test-D": {
+      "calls": 26,
+      "input_tokens": 5501,
+      "output_tokens": 490,
+      "seconds": 24.23763932700001
+    },
+    "test-E": {
+      "calls": 26,
+      "input_tokens": 5501,
+      "output_tokens": 490,
+      "seconds": 24.697046547999776
+    }
+  }
+}

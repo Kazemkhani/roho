@@ -21,18 +21,28 @@ class Backend:
                 row = json.loads(line)
                 self.usage[row["scope"]] = self.usage.get(row["scope"], 0) + row["input_tokens"] + row["output_tokens"]
 
-    def complete(self, messages, max_new_tokens, seed, temperature=0):
+    def complete(self, messages, max_new_tokens, seed, temperature=0, choices=None):
+        if choices is not None and (not choices or any(not isinstance(x, str) or not x for x in choices)
+                                    or len(set(choices)) != len(choices)):
+            raise ValueError("Expected distinct nonempty string choices")
         input_tokens = self.input_length(messages)
         if self.usage.get(self.scope, 0) + input_tokens + max_new_tokens > self.budget:
             raise BudgetExceeded(f"Search-token ceiling reached for {self.scope}")
         started = time.monotonic()
-        text, output_tokens = self.generate(messages, max_new_tokens, seed, temperature)
+        # Preserve legacy subclass signatures when finite decoding is not requested.
+        extra = {} if choices is None else {"choices": choices}
+        text, output_tokens = self.generate(messages, max_new_tokens, seed, temperature, **extra)
         elapsed = time.monotonic() - started
-        row = {"scope": self.scope, "input_tokens": input_tokens, "output_tokens": output_tokens, "seconds": elapsed, "seed": seed, "temperature": temperature, "backend": self.kind}
+        row = {"scope": self.scope, "input_tokens": input_tokens, "output_tokens": output_tokens, "seconds": elapsed, "seed": seed, "temperature": temperature, "backend": self.kind,
+               "decoder": "unconstrained" if choices is None else "finite-json-enum-v1"}
         self.usage[self.scope] = self.usage.get(self.scope, 0) + input_tokens + output_tokens
         with self.path.open("a") as stream:
             stream.write(canonical(row) + "\n")
             stream.flush()
+        if choices is not None and text not in choices:
+            write_json(self.root / f"decoder-failure-{time.monotonic_ns()}.json",
+                       {"text": text, "usage": row, "choices": choices})
+            raise RuntimeError("Finite decoder invariant failed; completed call metered, no repair")
         return text, row
 
 
@@ -44,14 +54,19 @@ class MockBackend(Backend):
     def input_length(self, messages):
         return len(self.encode(canonical(messages)))
 
-    def generate(self, messages, max_new_tokens, seed, temperature):
+    def generate(self, messages, max_new_tokens, seed, temperature, choices=None):
         instruction = messages[0]["content"]
         if "ROHO_CLASSIFY" in instruction:
             text = '{"failure_class":"verification"}'
+        elif "ROHO_PLAN" in instruction:
+            # A software fixture must not manufacture successful model edits.
+            text = '{"abstain":true}'
         elif "ROHO_PROPOSE" in instruction:
             text = '{"changes":{"system_prompt":"Check available evidence before answering."},"hypothesis":"software-test placeholder"}'
         else:
             text = '{"tool":"finish","args":{"answer":"0"}}'
+        if choices is not None and text not in choices:
+            raise ValueError("Software fixture does not satisfy requested choices")
         return text, min(len(self.encode(text)), max_new_tokens)
 
 
@@ -87,7 +102,7 @@ class HFBackend(Backend):
     def input_length(self, messages):
         return len(self.tokens(messages))
 
-    def generate(self, messages, max_new_tokens, seed, temperature):
+    def generate(self, messages, max_new_tokens, seed, temperature, choices=None):
         torch = self.torch
         from transformers import set_seed
         set_seed(seed)
@@ -104,7 +119,20 @@ class HFBackend(Backend):
         }
         if temperature > 0:
             kwargs.update(temperature=temperature, top_p=.9)
+        if choices is not None:
+            from .decoding import FiniteChoices
+            language = FiniteChoices([self.encode(choice) for choice in choices], self.tokenizer.eos_token_id)
+            if language.max_new_tokens > max_new_tokens:
+                raise ValueError("Token allowance cannot encode every declared choice plus EOS")
+            # Only generated tokens enter the prefix language, never the task prompt.
+            def allowed_tokens(batch_id, sequence):
+                if batch_id != 0:
+                    raise ValueError("Finite decoder currently supports a single sequence")
+                return language.allowed(sequence[len(ids):].tolist())
+            kwargs["prefix_allowed_tokens_fn"] = allowed_tokens
+            kwargs["eos_token_id"] = self.tokenizer.eos_token_id
         with torch.inference_mode():
             output = self.model.generate(input_ids=inputs, attention_mask=torch.ones_like(inputs), **kwargs)
         continuation = output[0, len(ids):]
-        return self.tokenizer.decode(continuation, skip_special_tokens=True), len(continuation)
+        text = self.tokenizer.decode(continuation, skip_special_tokens=True)
+        return text, len(continuation)

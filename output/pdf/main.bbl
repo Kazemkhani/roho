@@ -1,0 +1,88 @@
+\begin{thebibliography}{10}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Agrawal et~al.(2026)Agrawal, Tan, Soylu, Ziems, Khare, Opsahl-Ong,
+  Singhvi, Shandilya, Ryan, Jiang, Potts, Sen, Dimakis, Stoica, Klein, Zaharia,
+  and Khattab]{gepa}
+Lakshya~A. Agrawal, Shangyin Tan, Dilara Soylu, Noah Ziems, Rishi Khare, Krista
+  Opsahl-Ong, Arnav Singhvi, Herumb Shandilya, Michael~J. Ryan, Meng Jiang,
+  Christopher Potts, Koushik Sen, Alexandros~G. Dimakis, Ion Stoica, Dan Klein,
+  Matei Zaharia, and Omar Khattab.
+\newblock {GEPA}: Reflective prompt evolution can outperform reinforcement
+  learning.
+\newblock arXiv:2507.19457v2, 2026.
+\newblock URL \url{https://arxiv.org/abs/2507.19457v2}.
+
+\bibitem[Chen et~al.(2026)Chen, Wang, Liu, Wang, Zheng, and Wang]{harnessfix}
+Mengzhuo Chen, Junjie Wang, Zhe Liu, Yawen Wang, Haiming Zheng, and Qing Wang.
+\newblock From failed trajectories to reliable {LLM} agents: Diagnosing and
+  repairing harness flaws.
+\newblock arXiv:2606.06324v2, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.06324v2}.
+
+\bibitem[Dwork et~al.(2015)Dwork, Feldman, Hardt, Pitassi, Reingold, and
+  Roth]{dwork}
+Cynthia Dwork, Vitaly Feldman, Moritz Hardt, Toniann Pitassi, Omer Reingold,
+  and Aaron Roth.
+\newblock Generalization in adaptive data analysis and holdout reuse.
+\newblock arXiv:1506.02629v2, 2015.
+\newblock URL \url{https://arxiv.org/abs/1506.02629v2}.
+
+\bibitem[Hu et~al.(2025)Hu, Lu, and Clune]{adas}
+Shengran Hu, Cong Lu, and Jeff Clune.
+\newblock Automated design of agentic systems.
+\newblock arXiv:2408.08435v2, 2025.
+\newblock URL \url{https://arxiv.org/abs/2408.08435v2}.
+
+\bibitem[Luo et~al.(2026)Luo, Xue, Wang, Hu, and Deng]{harnessbank}
+Xiaotian Luo, Dizhan Xue, Fengxingyu Wang, Chuanrui Hu, and Yafeng Deng.
+\newblock {HarnessBank}: Semantic gene-bank search with gated verification for
+  agent-harness self-evolution.
+\newblock arXiv:2607.13683v2, 2026.
+\newblock URL \url{https://arxiv.org/abs/2607.13683v2}.
+
+\bibitem[{Qwen Team}(n.d.)]{qwenmodel}
+{Qwen Team}.
+\newblock {Qwen2.5-1.5B-Instruct} model card.
+\newblock Hugging Face, revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306, n.d.
+\newblock URL
+  \url{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/README.md}.
+\newblock Accessed 22 September 2026.
+
+\bibitem[Wang et~al.(2026)Wang, Zhu, Hu, Yuan, Chen, Senthil, Hajishirzi,
+  Tsvetkov, Dasigi, and Xiao]{rethinking}
+Yike Wang, Huaisheng Zhu, Zhengyu Hu, Yige Yuan, Zhengyu Chen, Shakti Senthil,
+  Hannaneh Hajishirzi, Yulia Tsvetkov, Pradeep Dasigi, and Teng Xiao.
+\newblock Rethinking the evaluation of harness evolution for agents.
+\newblock arXiv:2607.12227v2, 2026.
+\newblock URL \url{https://arxiv.org/abs/2607.12227v2}.
+
+\bibitem[Xu et~al.(2026)Xu, Zhang, Chen, Li, Liang, and Yang]{harnesslens}
+Jinghan Xu, Yikai Zhang, Aili Chen, Weiyuan Li, Jiaqing Liang, and Deqing Yang.
+\newblock Verify smarter, evolve further: Efficient harness evolution through
+  behavior-aware verification.
+\newblock arXiv:2608.27311v1, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.27311v1}.
+
+\bibitem[Zhang et~al.(2026)Zhang, Zhang, Li, Zhang, Chen, Zhang, Bai, and
+  Hu]{selfharness}
+Hangfan Zhang, Shao Zhang, Kangcong Li, Chen Zhang, Yang Chen, Yiqun Zhang, Lei
+  Bai, and Shuyue Hu.
+\newblock {Self-Harness}: Harnesses that improve themselves.
+\newblock arXiv:2606.09498v3, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.09498v3}.
+
+\bibitem[Zhang et~al.(2025)Zhang, Xiang, Yu, Teng, Chen, Chen, Zhuge, Cheng,
+  Hong, Wang, Zheng, Liu, Luo, and Wu]{aflow}
+Jiayi Zhang, Jinyu Xiang, Zhaoyang Yu, Fengwei Teng, Xionghui Chen, Jiaqi Chen,
+  Mingchen Zhuge, Xin Cheng, Sirui Hong, Jinlin Wang, Bingnan Zheng, Bang Liu,
+  Yuyu Luo, and Chenglin Wu.
+\newblock {AFlow}: Automating agentic workflow generation.
+\newblock arXiv:2410.10762v4, 2025.
+\newblock URL \url{https://arxiv.org/abs/2410.10762v4}.
+
+\end{thebibliography}

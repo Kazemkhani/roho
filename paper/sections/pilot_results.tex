@@ -1,0 +1,92 @@
+\section{Completed feasibility evidence}
+\label{sec:pilots}
+\subsection{Executed setup}
+The completed pilots use the frozen Qwen2.5-1.5B-Instruct checkpoint
+~\citep{qwenmodel} on one free Kaggle T4, in float32. Although the session
+allocates two T4 devices, the adapter uses only \texttt{cuda:0}. Each task
+permits six steps, up to 192 generated tokens per call, an 8,192-token context
+ceiling and two retained history pairs. The cooperative task timeout is 120
+seconds. Each learned arm has a 250,000 completed-token search ceiling, which
+is an upper bound rather than a requirement to spend equal tokens.
+
+Tasks are deterministic synthetic fixtures from five families: file
+transformation, structured retrieval, arithmetic, table aggregation and
+multi-tool file output. The grader compares a final answer or specified virtual
+file against an expected string, allowing surrounding whitespace. Agent
+success also requires a finished episode. These public templates occur in all
+splits; different fixture seeds do not establish structural independence.
+No patient records or business repository tasks were evaluated.
+
+The first corrected pilot used 5/5/5 train/development/test tasks and one slot
+per learned arm; later completed pilots used 5/5/10 and three slots. All had one
+optimization iteration. The final harnesses were frozen before opening a new
+test batch. Opened final-test instances are not reused for optimization.
+\input{generated/pilot_table}
+
+\subsection{Observed bottlenecks}
+\paragraph{Original corrected pilot.}
+All three directed proposals used an inadmissible nested change structure and
+were rejected before candidate evaluation. The normalized classifier label
+was unknown, but the archive did not preserve raw classifier output separately;
+its precise cause cannot be reconstructed. A preceding corrupt float16 attempt
+was excluded after non-finite probabilities and nonsensical generations. The
+reported pilot was executed afresh in float32 after a generation preflight.
+
+\paragraph{Explicit proposal contract.}
+The second pilot produced three valid unguided candidates. Two improved
+training success from 2/5 to 4/5, but exceeded the unchanged token cap. The
+third lost development successes and failed acceptance. All nine directed
+classifications emitted the unsupported label \texttt{tool\_error}, so no
+directed proposal was generated. No edit was promoted. Improvements on a
+training subset alone did not satisfy the full acceptance contract.
+
+\paragraph{Finite-label classifier.}
+All nine directed classifications in the third pilot selected the legal
+\texttt{tool\_argument} label. This demonstrates compliance with the finite
+output language for these calls, not correct diagnosis or nine independent
+trials of reliability. Six candidate slots were structurally valid, counting
+distinctness within arm and iteration; there were four globally distinct
+candidate hashes. None cleared the common training/resource eligibility
+conditions. The three valid directed edits selected \texttt{read\_first},
+which has the same tool ordering as the baseline in this implementation.
+
+Thus, configuration changes need not implement a treatment. The third pilot's final
+arms all retained H0, solved 4/10 test tasks and used 698.2 mean task tokens.
+Zero losses among four baseline successes is expected for an unchanged harness
+and cannot establish safe mutation. The run recorded 120 task episodes,
+336 completed model calls and 87,641 tokens, excluding its separate 41-token
+preflight. Identical final scores also do not establish equivalence between
+the optimization methods: their gate comparison was not exercised.
+
+\paragraph{Staged proposer and effective operators.}
+The fourth pilot produced eight abstentions and four valid candidate slots,
+representing two globally distinct harnesses. The unguided edit changed tool
+ordering and artifact verification, reducing training success from 3/5 to 1/5.
+The directed arms each generated the same replacement prompt instructing the
+agent to sum one named input file into one output file; training success fell
+to 2/5. This instruction specialized to a task instead of expressing a reusable
+tool-argument repair. All four edits were rejected for training regression.
+
+Unlike the earlier ordering alias, these edits activated: the unguided ordering
+changed on all ten candidate train/development episodes, its artifact check
+executed once, and the directed prompts appeared in all corresponding model
+inputs. Activation did not imply benefit. The model's explanation of the
+unguided edit incorrectly described creating a tool, further illustrating why
+a generated hypothesis cannot substitute for observed mechanism evidence.
+The run used 69,185 completed-call tokens over 100 episodes and 271 calls.
+Every final arm retained H0 and solved 6/10 final tasks at 599.1 mean tokens.
+
+\subsection{Feasibility decision}
+The three follow-ups prespecified an operational feasibility screen: all slots
+recorded, at least six structurally valid candidates distinct within an arm
+and iteration, a solved H0 development case, and at least one directed candidate
+reaching the development predicate. None passed. Promotion was not required,
+and failed slots were not replaced. This is an engineering screen, not a
+significance test or an automatically sufficient condition for a main study.
+
+The staged source passed 64 software tests before its freeze. Its raw calls,
+assembled proposals, gate decisions, accounting and final grades were reconciled
+after execution. Software tests and passing audits are not empirical efficacy
+evidence. The result motivates a training-only review of proposer capability;
+it does not justify removing abstention or loosening gates until a favorable
+result appears. All four pilot archives remain unchanged.

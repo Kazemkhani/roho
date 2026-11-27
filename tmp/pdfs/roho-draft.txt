@@ -1,0 +1,473 @@
+                         ROHO: Task-Level Regression Constraints
+                         for Budgeted Agent-Harness Optimization
+                                 Saksham Mishra Amir Hossein Kazemkhani
+                                         University of Birmingham
+                                          Working draft, 22 September 2026
+
+
+Abstract                                                     conﬁguration without altering any behavior exercised
+                                                             by the evaluation. These are separate outcomes, not
+Automatic harness optimization can change how a              interchangeable evidence of progress.
+frozen language model uses tools, context and veriﬁca-          Recent work already studies automatic harness evo-
+tion. Aggregate task gains need not preserve tasks that      lution and regression-aware repair [2, 8, 9]. Our re-
+a previous harness solved. We formulate a controlled         search question is therefore narrower: under common
+comparison of aggregate acceptance and paired task-          proposal and resource constraints, does forbidding ob-
+retention gates within a bounded, resource-accounted         served task-level development regressions reduce ﬁnal
+harness search. The proposed study isolates gate type,       unseen-task regressions compared with an aggregate
+failure-directed component selection and edit size; it       non-decrease gate? The central contrast changes the
+does not introduce regression testing or harness evolu-      acceptance predicate, not the base model. Supporting
+tion as new ideas. This working manuscript reports           comparisons vary failure-directed component selection
+the completed feasibility evidence available before the      and the number of editable components.
+main study. Four exploratory pilots with a frozen 1.5-          The intended contribution is controlled empirical evi-
+billion-parameter local model retained the initial har-      dence and an auditable evaluation artifact, conditional
+ness in every arm. Successive audits identiﬁed invalid       on actually exercising that contrast. We do not claim a
+proposal structures, unsupported failure labels, and         ﬁrst self-improving harness, a new safety guarantee, or
+structurally valid but behaviorally redundant edits. A       superiority over faithfully reproduced external systems.
+staged-proposer follow-up produced eight abstentions         The current evidence instead establishes an important
+and four valid candidate slots, all rejected for lower       feasibility limitation: the completed pilots did not pro-
+training success. No directed candidate reached the          duce a directed candidate that cleared the common eli-
+development acceptance predicate in any completed pi-        gibility conditions. Reporting identical ﬁnal harnesses
+lot. Consequently, these results establish neither gate      as proof of low-regression optimization would confuse
+superiority nor useful self-improvement. We specify          absence of modiﬁcation with successful preservation.
+the experimental contrast, derive the limited ﬁnite-set         This draft makes three preparatory contributions:
+guarantee of retention, and separate proposal validity,      an explicit mechanism and measurement contract; ele-
+operator activation and outcome change. The inde-            mentary statements distinguishing ﬁnite-set retention
+pendently grouped main study remains unrun. Final            from population risk; and a reconciled record of unsuc-
+empirical claims and submission remain outstanding.          cessful feasibility runs. The principal empirical study
+                                                             remains to be completed. The paper’s ﬁnal conclusion
+1 Introduction                                               must follow that evidence, including a null or adverse
+                                                             result if observed, rather than treating a positive im-
+An agent’s behavior depends on more than model               provement as a publication target.
+weights. Instructions, tool interfaces, context selection,
+stopping rules and recovery logic determine which ob-        2 Related work and claim boundaries
+servations reach the model and which actions it can
+take. We call this surrounding mechanism a harness.          Automated agent and prompt design. Auto-
+Optimizing a harness while holding the model ﬁxed cre-       mated Design of Agentic Systems searches code-
+ates an experimentally accessible way to study agent         deﬁned agents using a meta-agent and an archive [4].
+adaptation without attributing changes to additional         AFlow searches code-represented workﬂows with exe-
+model training.                                              cution feedback [10]. GEPA reﬂects on trajectories
+   The practical objective is not simply a larger mean       and evolves prompt modules, combining complemen-
+task score. A company may depend on capabilities             tary candidates [1]. These works precede any claim
+already present in a deployed agent, face a ﬁnite in-        that an outer language-model loop can optimize in-
+ference budget, and need a traceable justiﬁcation for        structions or agent structure. Our constrained con-
+changing its runtime. A candidate can improve aver-          ﬁguration language is less expressive than arbitrary
+age success by solving new tasks while losing old ones.      program search; this is an experimental control, not
+It can also consume more computation, or change a            a claim of greater generality.
+
+
+ROHO working draft – not for submission                                                                             1
+Harness repair and veriﬁcation. Self-Harness                 prove evaluator correctness or resistance to every at-
+mines weaknesses, proposes minimal edits and per-            tack.
+forms regression validation [9]. HarnessFix aligns               For parent Ht , a proposed change is admissible only
+traces with harness artifacts, then applies scoped re-       if its keys and value types match the declared language
+pairs and regression-aware validation [2]. HarnessBank       and
+combines a semantic candidate bank with gated screen-                                  X
+                                                                                       6
+
+ing [5]. Neither failure-to-component mapping nor re-                   D(Ht , H ′ ) =   1[Ht,j ̸= Hj′ ] ≤ B.     (1)
+                                                                                    j=1
+gression protection alone is suﬃcient novelty for Roho.
+   HarnessLens is particularly close: it selects behavior-   Additional implemented limits bound tokenizer-level
+relevant veriﬁcation tasks and uses attributed evidence      component diﬀerences at 256 tokens, total diﬀerences
+when deciding promotions [8]. Its behavior-aware ver-        at 1,536 and serialized harness size at 4,096. This is a
+sus metric-only veriﬁcation contrast overlaps with the       structural size constraint, not a bound on behavioral
+broad motivation here. ROHO’s proposed task gate             impact. Duplicate candidates consume their scheduled
+instead uses raw paired binary outcomes from an im-          slot rather than receiving a replacement. A rejected or
+mutable evaluator, without model-based attribution           abstaining proposal also consumes its slot.
+of which losses were caused by a patch. This con-
+crete diﬀerence is not automatically a suﬃcient con-         3.2 Proposal generation and failure direction
+tribution. The ﬁnal paper needs to explain what the          Training evidence contains up to three failed task
+controlled comparison adds, and must not imply that          prompts, termination reasons and bounded trace ex-
+HarnessLens was reproduced by our home-built arms.           cerpts. It excludes reference answers and development
+                                                             or test traces. The classiﬁer chooses among tool se-
+Evaluation validity. Wang et al. [7] question                lection, tool argument, context, planning, veriﬁcation,
+whether harness evolution outperforms simple task-           recovery and unknown. Unknown is a genuine absten-
+time search when feedback and computation are con-           tion. A diagnosis restricts editable components; for
+sidered, and evaluate held-out generalization. Accord-       example, the new eﬀective-v2 tool-argument mask per-
+ingly, task-time savings and search expenditure are          mits prompt and recovery edits. This mapping is a hy-
+reported separately. An overall eﬃciency-superiority         pothesis about useful repair scope, not a proven causal
+claim would require a matched task-time scaling base-        attribution.
+line, which has not been run here. Adaptive reuse of de-        The fourth pilot’s staged-plan-v1 representation ﬁrst
+velopment feedback also diﬀers from independent test-        samples a ﬁnite legal edit plan, including an abstain op-
+ing [3]. A ﬁnal test opened only after harness freezing      tion. A selected prompt edit triggers a separate uncon-
+is necessary for our intended measurement, but is not        strained call that drafts the replacement instruction. A
+enough to establish generalization when splits share         ﬁnal call states the predicted eﬀect and risk. Drafted
+the same solution templates.                                 text is used verbatim; invalid or over-budget content
+   This is a targeted, version-pinned review, not a sys-     is rejected, not repaired. Maximum new-token al-
+tematic search or proof of priority. The compared pa-        lowances are 384 for planning and 192 each for prompt
+pers provide context, not substitute results for the un-     and explanation. Proposal temperature is 0.7; task
+ﬁnished ROHO study. Bibliographic metadata were              execution is greedy. Every completed stage is check-
+checked against primary pages on 22 September 2026;          pointed and metered. These controls do not guarantee
+implementation-reading scope is retained in the re-          useful edits.
+search audit notes.                                             Earlier pilots used a ﬂat JSON proposal. A ﬁnite-
+                                                             label classiﬁer was added after unsupported labels pre-
+3 Method and measurement contract                            vented directed proposals. The staged design also
+                                                             removes a tool-ordering alias and revises component
+3.1 Editable and trusted components                          masks. Because multiple changes are bundled and ﬁx-
+                                                             tures diﬀer, successive pilots are not isolated causal
+Represent a harness as H = (p, u, c, v, r, m): system        ablations of the proposer.
+prompt, tool policy, context policy, veriﬁcation policy,
+recovery allowance and task-local memory policy. The         3.3 Eligibility and the gate contrast
+baseline prompt asks the agent to complete the user’s
+task using available tools concisely. Other baseline val-    Let T and G denote training and development tasks.
+ues select standard ordering, recent context, no addi-       For set U , let SU (H) be task success and CU (H) mean
+tional artifact check, no retry allowance and no task-       completed input-plus-output tokens per attempted
+local memory. The immutable runtime appends the              task, including failures. A candidate must ﬁrst satisfy
+action schema independently of this prompt.
+                                                                         ST (H ′ ) ≥ ST (Ht ),               (2)
+   The optimizer emits data, not executable source. It
+cannot change the task grader, benchmark labels, per-                 CT ∪G (H ′ ) ≤ 1.10 CT ∪G (H0 ),       (3)
+                                                                    ′                          ′
+missions, budget logic or evaluation controller. This is       ST (H ) > ST (Ht ) or CT (H ) ≤ 0.95CT (Ht ). (4)
+bounded harness conﬁguration search, not unrestricted
+                                                             The numerical margins are prespeciﬁed engineering
+recursive source-code evolution. Evaluator immutabil-
+                                                             choices, not validated industry thresholds. They must
+ity is a design boundary; software tests alone do not
+                                                             not be relaxed after seeing outcomes.
+
+
+ROHO working draft – not for submission                                                                             2
+         Arm     Proposal scope      Gate        B          4 What an empirical retention gate
+         A       Fixed baseline      None        0            can guarantee
+         B       All components      Aggregate   3
+         C       Failure-directed    Aggregate   3          Let y(x, H) ∈ {0, 1} denote the outcome of an im-
+         D       Failure-directed    Retention   3          mutable evaluator for task–attempt x under harness
+         E       Failure-directed    Retention   1          H. An attempt includes its ﬁxed model revision, run-
+                                                            time, decoding conﬁguration and seed. We ﬁrst assume
+Table 1: Implemented mechanism contrasts. B is not          deterministic outcomes under this complete speciﬁca-
+a reproduction of an external unrestricted-code opti-       tion. When repeated execution changes outcomes, the
+mizer. The nominal six-component F arm is excluded          statements below concern only the recorded attempts,
+because current directed masks expose at most three         not future executions.
+components.                                                    For a ﬁnite gate set G, write SG (H) = {x ∈ G :
+                                                            y(x, H) = 1} and SG (H) = |SG (H)|/|G|. For an up-
+                                                            date from H to H ′ , deﬁne gained and lost sets
+   The aggregate gate then requires SG (H ′ ) ≥ SG (Ht ).
+The task-retention gate requires at least one parent-        GG = SG (H ′ ) \ SG (H),      LG = SG (H) \ SG (H ′ ).
+solved development task and no loss of any such task.
+With deterministic paired outcomes, retention implies       Then the elementary identity
+aggregate non-decrease, but the converse does not hold.
+                                                                                              |GG | − |LG |
+The runtime currently collects candidate development                   SG (H ′ ) − SG (H) =                       (6)
+rollouts before applying common eligibility; therefore                                             |G|
+zero entries into the acceptance predicate does not im-
+                                                            shows why aggregate non-decrease is not individual re-
+ply zero development evaluation cost.
+                                                            tention. It allows losses whenever at least as many
+   Eligible candidates are ranked by training success,
+                                                            cases are newly solved. This identity is motivation,
+then training tokens, serialized harness token count,
+                                                            not a claimed mathematical contribution.
+and ﬁnally a stable hash. If none qualiﬁes, the par-
+ent remains unchanged. A search-ceiling interruption        Proposition 1 (Retention on a ﬁxed measured set).
+prevents promotion from that unﬁnished tournament.          Suppose every accepted transition Ht → Ht+1 satis-
+Reusing a development gate makes it part of the selec-      ﬁes LG (Ht , Ht+1 ) = ∅ on the same ﬁxed gate set with
+tion procedure, not an untouched validation sample.         unchanged deterministic evaluation. Then SG (H0 ) ⊆
+                                                            SG (HT ) for every ﬁnite T .
+3.4 Outcomes, activation and resources
+                                                            Proof. The gate predicate gives SG (Ht ) ⊆ SG (Ht+1 )
+The primary intended comparison is D versus C. For          at each transition. Set inclusion is transitive. Rejected
+frozen ﬁnal harness H, anchor regression on ﬁnal set        proposals leave the incumbent unchanged.
+U is
+                 P                                            The result applies to the measured set only. Chang-
+        b              y(x, H0 )[1 − y(x, H)]
+       RU (H) = x∈U P                         .  (5)        ing tasks, evaluator semantics, model versions or exe-
+                         x∈U y(x, H0 )                      cution conditions breaks its premises. Rechecking only
+The rate is undeﬁned when the denominator is zero.          a diﬀerent subset each round also does not establish
+Report the numerator and denominator alongside the          the displayed inclusion for the original full gate set. If
+rate, paired success diﬀerences, task token ratios and      the parent solved no gate case, the empirical regression
+search expenditure. We avoid a composite eﬃciency           rate has denominator zero and is undeﬁned; it is not
+ratio whose denominator can approach zero or change         evidence of perfect retention. Our feasibility procedure
+sign. No post-hoc weighting trades away a regression.       requires baseline gate successes.
+   Three events must be distinguished: assignment of
+an edit; execution of the branch or changed input it        Unseen-task risk is a separate quantity. For a
+controls; and a changed task outcome. A changed hash        ﬁxed baseline H0 and task distribution P , deﬁne
+only establishes the ﬁrst. Instrumented model inputs
+and activation events support the second; they do not           RP (H) = Pr {y(X, H) = 0 | y(X, H0 ) = 1},
+                                                                           X∼P
+establish causation. The ﬁnal comparison requires out-
+comes and paired uncertainty at the intended general-       provided the conditioning event has positive proba-
+ization unit.                                               bility. Agreement on a ﬁnite gate cannot, by itself,
+   Tokens from diagnosis, all proposer stages and can-      bound this conditional risk. If the candidate class
+didate rollouts count toward each arm’s search scope.       contains two policies that agree on G but diﬀer on a
+Shared baseline work and ﬁnal evaluation are listed         positive-probability set of baseline-solved tasks outside
+separately. Recorded generation time excludes model         G, the gate cannot distinguish their behavior on that
+loading, setup and GPU idle allocation. Interrupted in-     set. This is an identiﬁability limitation of ﬁnite obser-
+ﬂight calls may be incompletely metered, and current        vations, not a claim that every such policy is reachable
+timeouts are cooperative. Tokens and generation sec-        through ROHO’s particular edit language.
+onds are not monetary cost, energy use or end-to-end
+deployment latency.
+
+ROHO working draft – not for submission                                                                               3
+Independent audit versus adaptive selection.               steps, up to 192 generated tokens per call, an 8,192-
+If a candidate is ﬁxed before an independent audit         token context ceiling and two retained history pairs.
+of n independent baseline-solved cases, zero observed      The cooperative task timeout is 120 seconds. Each
+losses has the one-sided exact binomial upper conﬁ-        learned arm has a 250,000 completed-token search ceil-
+dence bound                                                ing, which is an upper bound rather than a requirement
+                 u(n, δ) = 1 − δ 1/n .             (7)     to spend equal tokens.
+                                                              Tasks are deterministic synthetic ﬁxtures from ﬁve
+Indeed, a policy with loss probability p produces zero
+                                                           families: ﬁle transformation, structured retrieval,
+losses with probability (1 − p)n ; solving (1 − p)n = δ
+                                                           arithmetic, table aggregation and multi-tool ﬁle out-
+gives the bound. For δ = 0.05, n = 60 gives approx-
+                                                           put. The grader compares a ﬁnal answer or speciﬁed
+imately 4.87%, and n = 299 is the smallest integer
+                                                           virtual ﬁle against an expected string, allowing sur-
+putting the bound below 1%. These are sample-size
+                                                           rounding whitespace. Agent success also requires a
+illustrations, not observed ROHO conﬁdence intervals.
+                                                           ﬁnished episode. These public templates occur in all
+Correlated template instances, repeated attempts on
+                                                           splits; diﬀerent ﬁxture seeds do not establish structural
+one task and an adaptively reused development set do
+                                                           independence. No patient records or business reposi-
+not meet the independence and ﬁxed-candidate condi-
+                                                           tory tasks were evaluated.
+tions merely because their row count is n.
+                                                              The     ﬁrst    corrected     pilot    used     5/5/5
+Proposition 2 (A ﬁnite-class qualiﬁcation). Let a          train/development/test tasks and one slot per learned
+candidate class H of size M and baseline H0 be ﬁxed in-    arm; later completed pilots used 5/5/10 and three slots.
+dependently of n independent draws from the baseline-      All had one optimization iteration. The ﬁnal harnesses
+success conditional distribution. The probability that     were frozen before opening a new test batch. Opened
+there exists H ∈ H with RP (H) > ε and zero observed       ﬁnal-test instances are not reused for optimization.
+losses is at most M (1 − ε)n .
+                                                           5.2 Observed bottlenecks
+Proof. For each ﬁxed candidate the zero-loss probabil-
+ity is at most (1 − ε)n . Apply the union bound over       Original corrected pilot. All three directed pro-
+the M candidates.                                          posals used an inadmissible nested change structure
+                                                           and were rejected before candidate evaluation. The
+   Consequently, a suﬃciently small, genuinely prede-      normalized classiﬁer label was unknown, but the
+termined class can support a uniform guarantee even        archive did not preserve raw classiﬁer output sepa-
+if selection within it uses the audit. However, the num-   rately; its precise cause cannot be reconstructed. A
+ber of candidates actually visited by an adaptive search   preceding corrupt ﬂoat16 attempt was excluded af-
+is not generally the size of such an independent class.    ter non-ﬁnite probabilities and nonsensical generations.
+Substituting the visited count for M would be unjus-       The reported pilot was executed afresh in ﬂoat32 after
+tiﬁed. A ﬁxed token budget implies a ﬁnite language,       a generation preﬂight.
+but that language can be so large that the resulting
+bound is uninformative. We therefore measure ﬁnal an-      Explicit proposal contract. The second pilot pro-
+chor regression on a separate frozen test batch rather     duced three valid unguided candidates. Two improved
+than presenting the development gate as a distribution-    training success from 2/5 to 4/5, but exceeded the un-
+wide safety certiﬁcate.                                    changed token cap. The third lost development suc-
+                                                           cesses and failed acceptance. All nine directed classiﬁ-
+Structural budgets are not risk bounds. Our                cations emitted the unsupported label tool_error, so
+edit budget counts changed logical components. It          no directed proposal was generated. No edit was pro-
+does not impose a Lipschitz relation between edit dis-     moted. Improvements on a training subset alone did
+tance and task outcomes. A one-component prompt            not satisfy the full acceptance contract.
+change can alter all evaluated behaviors, while a conﬁg-
+uration change may activate on no task. Thus smaller       Finite-label classiﬁer. All nine directed clas-
+edits and lower structural complexity are testable engi-   siﬁcations in the third pilot selected the legal
+neering hypotheses, not suﬃcient conditions for lower      tool_argument label. This demonstrates compliance
+regression. Assigned changes, runtime activation, task     with the ﬁnite output language for these calls, not cor-
+success, losses and computational cost must be re-         rect diagnosis or nine independent trials of reliability.
+ported separately.                                         Six candidate slots were structurally valid, counting
+                                                           distinctness within arm and iteration; there were four
+5 Completed feasibility evidence                           globally distinct candidate hashes. None cleared the
+                                                           common training/resource eligibility conditions. The
+5.1 Executed setup                                         three valid directed edits selected read_first, which
+                                                           has the same tool ordering as the baseline in this im-
+The completed pilots use the frozen Qwen2.5-1.5B-
+                                                           plementation.
+Instruct checkpoint [6] on one free Kaggle T4, in
+                                                              Thus, conﬁguration changes need not implement a
+ﬂoat32. Although the session allocates two T4 devices,
+                                                           treatment. The third pilot’s ﬁnal arms all retained H0,
+the adapter uses only cuda:0. Each task permits six
+                                                           solved 4/10 test tasks and used 698.2 mean task tokens.
+
+
+ROHO working draft – not for submission                                                                           4
+           Pilot           Slots   Valid      Directed gate   Promoted   Test solved   Task tokens   All tokens
+           Original            3          0              0           0          3/5          602.6      20,830
+           Contract           12          3              0           0         6/10          599.6      62,672
+           Finite label       12          6              0           0         4/10          698.2      87,641
+           Staged             12          4              0           0         6/10          599.1      69,185
+
+Table 2: Completed exploratory pilots. Valid counts distinct candidates within arm/iteration; directed gate
+counts slots reaching the development predicate after common eligibility. Every ﬁnal arm retained H0, allowing a
+shared test score within each row. Task tokens are mean completed input-plus-output tokens per ﬁnal task. All
+tokens include baseline, search and ﬁnal evaluation, but exclude separately recorded preﬂights. Diﬀerent ﬁxture
+seeds and controller versions prohibit reading these scores as an improvement curve.
+
+
+Zero losses among four baseline successes is expected            training-only review of proposer capability; it does not
+for an unchanged harness and cannot establish safe               justify removing abstention or loosening gates until a
+mutation. The run recorded 120 task episodes, 336                favorable result appears. All four pilot archives remain
+completed model calls and 87,641 tokens, excluding its           unchanged.
+separate 41-token preﬂight. Identical ﬁnal scores also
+do not establish equivalence between the optimization
+                                                                 6 Prospective main-study design
+methods: their gate comparison was not exercised.
+                                                                 This section is a plan, not an executed exper-
+Staged proposer and eﬀective operators. The                      iment. Its settings need a feasibility and precision
+fourth pilot produced eight abstentions and four valid           review before a ﬁnal immutable protocol. The exist-
+candidate slots, representing two globally distinct har-         ing draft speciﬁes 300 tasks, split 120/60/120, from
+nesses. The unguided edit changed tool ordering and              60 structural groups, ﬁve optimization rounds, three
+artifact veriﬁcation, reducing training success from 3/5         candidate slots and three search seeds. The groups,
+to 1/5. The directed arms each generated the same re-            reference solutions and independent review are not yet
+placement prompt instructing the agent to sum one                complete. Calling renamed or numerically varied in-
+named input ﬁle into one output ﬁle; training success            stances independent groups would not satisfy this re-
+fell to 2/5. This instruction specialized to a task in-          quirement.
+stead of expressing a reusable tool-argument repair.                The primary endpoint is the paired D-minus-C diﬀer-
+All four edits were rejected for training regression.            ence in ﬁnal anchor regression. A lower regression rate
+   Unlike the earlier ordering alias, these edits acti-          is insuﬃcient if obtained solely by freezing progress:
+vated: the unguided ordering changed on all ten can-             the draft additionally considers success non-inferiority
+didate train/development episodes, its artifact check            within ﬁve percentage points and a task-token ratio be-
+executed once, and the directed prompts appeared in              low 1.10. These practical margins require prospective
+all corresponding model inputs. Activation did not im-           justiﬁcation. They are not medical or ﬁnancial safety
+ply beneﬁt. The model’s explanation of the unguided              thresholds, and the current pilots are not powered to
+edit incorrectly described creating a tool, further illus-       test them.
+trating why a generated hypothesis cannot substitute                The analysis prototype resamples task groups within
+for observed mechanism evidence. The run used 69,185             families while preserving paired arm outcomes, report-
+completed-call tokens over 100 episodes and 271 calls.           ing each search seed separately. It checks pairing and
+Every ﬁnal arm retained H0 and solved 6/10 ﬁnal tasks            undeﬁned regression denominators. A seed-speciﬁc
+at 599.1 mean tokens.                                            cluster bootstrap is not a population guarantee, a cure
+                                                                 for invalid groups or an estimate of between-model
+5.3 Feasibility decision                                         transfer. Provenance binding, outcome-stability mea-
+                                                                 surements and precision planning must be integrated
+The three follow-ups prespeciﬁed an operational feasi-           before data collection. No inferential interval is re-
+bility screen: all slots recorded, at least six structurally     ported for the tiny shared-template pilots.
+valid candidates distinct within an arm and iteration, a            Resource feasibility is a substantive design issue.
+solved H0 development case, and at least one directed            The original six-arm schedule permits 43,200 task
+candidate reaching the development predicate. None               episodes before repetitions; the current F arm is not a
+passed. Promotion was not required, and failed slots             meaningful separate treatment. The ﬁnal design needs
+were not replaced. This is an engineering screen, not            measured throughput, explicit interruption accounting
+a signiﬁcance test or an automatically suﬃcient condi-           and an enforceable compute limit, not an assumption
+tion for a main study.                                           that free GPU access makes a large study costless.
+   The staged source passed 64 software tests before             Any change in arm count, task allocation, margins or
+its freeze. Its raw calls, assembled proposals, gate de-         search schedule must be recorded before opening the
+cisions, accounting and ﬁnal grades were reconciled af-          new ﬁnal test. Main-study readiness also requires nega-
+ter execution. Software tests and passing audits are             tive grader tests, reference-solver agreement, protected
+not empirical eﬃcacy evidence. The result motivates a            evaluation inputs and an audit of operator activation
+
+
+ROHO working draft – not for submission                                                                                5
+across the task population.                                manuscript preparation; independent numerical recom-
+  The mechanism study can describe its own quality–        putation does not mean independent authorship or
+retention–resource trade-oﬀ. A claim that harness          an external peer review. Co-authors must verify the
+evolution is globally more eﬃcient than additional         claims, contributions, aﬃliation, releases and ﬁnal
+task-time computation requires a separately deﬁned         manuscript. Model/data/code licensing and repository
+matched-feedback scaling baseline. Transfer claims re-     visibility must be resolved before release. No arXiv
+quire another frozen model. Neither comparison has         submission or endorsement is claimed in this draft.
+been completed or implied by the current local-model
+runs.
+                                                           8 Conclusion
+7 Discussion and limitations                               ROHO isolates a concrete question: whether
+                                                           task-level development retention, relative to
+A gate cannot compare edits it never sees. The             aggregate acceptance, changes unseen regression
+completed evidence locates failures before the intended    under a bounded local-model search. Current pilots
+scientiﬁc contrast: proposal structure, classiﬁer output   establish an auditable failure sequence, not useful
+and eﬀective operator scope. It does not show that re-     self-improvement or a successful test of that question.
+tention gating is either superior or ineﬀective. An ex-    Eﬀective operator activation, evaluable proposals,
+perimental report should distinguish a method’s out-       independent task structures and scope-matched
+come from failure to implement its treatment. Con-         uncertainty are prerequisites for the intended
+versely, removing invalid-output failures does not es-     empirical claim. The next result must come from the
+tablish useful search. Legal plans may abstain, make       frozen feasibility and main-study evidence, not from
+irrelevant changes or raise costs.                         interpreting unchanged harnesses as a
+                                                           regression-safety achievement.
+No distribution-wide safety claim. Preserving bi-
+nary task outcomes is narrower than preserving all         References
+useful behavior, security properties or clinical safety.
+A grader can be incorrect, incomplete or exploitable.       [1] Lakshya A. Agrawal, Shangyin Tan, Dilara
+The current virtual tool environment is intentionally           Soylu, Noah Ziems, Rishi Khare, Krista
+small; it is not a security sandbox certiﬁcation. Same-         Opsahl-Ong, Arnav Singhvi, Herumb Shandilya,
+checkpoint and seed settings also require empirical             Michael J. Ryan, Meng Jiang, Christopher Potts,
+repeatability checks before deterministic assumptions           Koushik Sen, Alexandros G. Dimakis, Ion Stoica,
+are used as deployment claims. Findings from one                Dan Klein, Matei Zaharia, and Omar Khattab.
+small model, shared templates and single search seeds           GEPA: Reﬂective prompt evolution can
+do not identify cross-model or repository eﬀects.               outperform reinforcement learning.
+                                                                arXiv:2507.19457v2, 2026. URL
+Alignment when the intended product changes.                    https://arxiv.org/abs/2507.19457v2.
+A useful future deployment protocol should separate
+stable commitments from exploration. Stable commit-         [2] Mengzhuo Chen, Junjie Wang, Zhe Liu, Yawen
+ments identify intended users, outcomes and forbidden           Wang, Haiming Zheng, and Qing Wang. From
+failures. An exploration set supports changes in ap-            failed trajectories to reliable LLM agents:
+proach, while independent acceptance cases assess the           Diagnosing and repairing harness ﬂaws.
+next release. If research changes the intended product,         arXiv:2606.06324v2, 2026. URL
+the scope and benchmark version should change ex-               https://arxiv.org/abs/2606.06324v2.
+plicitly, with a new untouched test. Silently replacing     [3] Cynthia Dwork, Vitaly Feldman, Moritz Hardt,
+diﬃcult cases changes the estimand. This governance             Toniann Pitassi, Omer Reingold, and Aaron
+proposal has not been evaluated in ROHO.                        Roth. Generalization in adaptive data analysis
+   For a medical-company example, faithful extraction           and holdout reuse. arXiv:1506.02629v2, 2015.
+of supplied record ﬁelds with explicit abstention is a          URL https://arxiv.org/abs/1506.02629v2.
+possible starting acceptance scenario, not a diagnos-
+tic deployment. For a gold-hedging repository, repro-       [4] Shengran Hu, Cong Lu, and Jeﬀ Clune.
+ducible calculations, unit consistency and data prove-          Automated design of agentic systems.
+nance are possible engineering checks, not evidence             arXiv:2408.08435v2, 2025. URL
+of investment returns. No clinical claim, trading au-           https://arxiv.org/abs/2408.08435v2.
+thorization or business-performance claim follows from
+these pilots. Domain validation and human release au-       [5] Xiaotian Luo, Dizhan Xue, Fengxingyu Wang,
+thority remain separate requirements.                           Chuanrui Hu, and Yafeng Deng. HarnessBank:
+                                                                Semantic gene-bank search with gated
+Research and publication integrity. There is no                 veriﬁcation for agent-harness self-evolution.
+predetermined positive result to recover. Failed pilots         arXiv:2607.13683v2, 2026. URL
+and excluded numerical failures are retained and la-            https://arxiv.org/abs/2607.13683v2.
+beled. The same agent assisted code, analysis and
+
+ROHO working draft – not for submission                                                                          6
+ [6] Qwen Team. Qwen2.5-1.5B-Instruct model card.            archive hashes and calls the follow-up auditor. The
+     Hugging Face, revision                                  evidence manifest records the exact input archives.
+     989aa7980e4cf806f80c7fef2b1adb7bc71aa306, n.d.          The draft builds with Tectonic or an ordinary La-
+     URL https://huggingface.co/Qwen/Qwen2.                  TeX/BibTeX sequence; source and output are separate
+     5-1.5B-Instruct/blob/989aa7980e4cf806f80                from the frozen experiment package. The compact ta-
+     c7fef2b1adb7bc71aa306/README.md. Accessed               ble uses one ﬁnal-score entry only when all evaluated
+     22 September 2026.                                      arms in that pilot have an identical H0 outcome. A fu-
+                                                             ture nontrivial arm diﬀerence must be shown explicitly,
+ [7] Yike Wang, Huaisheng Zhu, Zhengyu Hu, Yige              not collapsed to an average.
+     Yuan, Zhengyu Chen, Shakti Senthil, Hannaneh
+     Hajishirzi, Yulia Tsvetkov, Pradeep Dasigi, and
+                                                             Model      provenance. The       checkpoint          is
+     Teng Xiao. Rethinking the evaluation of harness
+                                                             Qwen/Qwen2.5-1.5B-Instruct, revision
+     evolution for agents. arXiv:2607.12227v2, 2026.
+     URL https://arxiv.org/abs/2607.12227v2.                     989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+
+ [8] Jinghan Xu, Yikai Zhang, Aili Chen, Weiyuan             Completed runs report Torch 2.10.0+cu128 and Trans-
+     Li, Jiaqing Liang, and Deqing Yang. Verify              formers 4.57.6. Environment records accompany each
+     smarter, evolve further: Eﬃcient harness                archive; a version string alone is not a deterministic
+     evolution through behavior-aware veriﬁcation.           execution certiﬁcate. Preﬂight generation is recorded
+     arXiv:2608.27311v1, 2026. URL                           separately from search and ﬁnal testing.
+     https://arxiv.org/abs/2608.27311v1.
+ [9] Hangfan Zhang, Shao Zhang, Kangcong Li, Chen            Author review and release. This working
+     Zhang, Yang Chen, Yiqun Zhang, Lei Bai, and             manuscript is not an approved submission. Main-
+     Shuyue Hu. Self-Harness: Harnesses that                 study outcomes, ﬁnal reference and claim audit, all-
+     improve themselves. arXiv:2606.09498v3, 2026.           page PDF inspection, clean source rebuild, author
+     URL https://arxiv.org/abs/2606.09498v3.                 approval and the actual submission receipt remain
+                                                             separate completion requirements. The repository is
+[10] Jiayi Zhang, Jinyu Xiang, Zhaoyang Yu, Fengwei          not assumed private merely because private distribu-
+     Teng, Xionghui Chen, Jiaqi Chen, Mingchen               tion was requested. This draft contains no credentials,
+     Zhuge, Xin Cheng, Sirui Hong, Jinlin Wang,              patient data or model weights.
+     Bingnan Zheng, Bang Liu, Yuyu Luo, and
+     Chenglin Wu. AFlow: Automating agentic
+     workﬂow generation. arXiv:2410.10762v4, 2025.
+     URL https://arxiv.org/abs/2410.10762v4.
+
+
+A Evidence and build contract
+Each experiment archive retains its frozen source ZIP,
+conﬁguration, model revision, optimization state, ﬁnal
+harness hashes, task outcomes and completed model-
+call ledger. Later analysis does not overwrite those
+archives. The independent archive auditor recomputes
+candidates, gate decisions, paired losses, resource to-
+tals and ﬁnal selections without executing the archived
+source. Its present scope is one-iteration feasibility
+runs; it does not independently re-tokenize edit dif-
+ferences or resolve token-size tie-breaks. These limita-
+tions must not be hidden behind a passing audit label.
+   A separate implementation reconstructs the pilot ﬁx-
+tures, veriﬁes their split hashes and regrades recorded
+ﬁnal answers and successful ﬁle writes. All 340
+episodes across the four corrected pilots agree with
+their recorded grades. This is stronger than reconcil-
+ing summary percentages, but still uses the same task
+speciﬁcation; it is neither independent benchmark de-
+sign review nor full re-execution of every tool. Per-
+call episode token reconciliation is available for all 100
+staged-pilot episodes, not the older archives that lack
+those instrumented traces.
+   Tables in this draft are regenerated by
+paper/build_evidence.py, which veriﬁes pinned
+
+ROHO working draft – not for submission                                                                           7
+

@@ -1,0 +1,940 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "ROHO Kaggle Smoke Study: Technical Readout and Scale-Up Decision",
+    "description": "A co-author briefing on the corrected real-model ROHO smoke run, its evidence boundaries, failure analysis, and the next defensible experiment.",
+    "generatedAt": "2026-09-20T10:39:24Z",
+    "sources": [
+      {
+        "id": "corrected_artifact",
+        "label": "Corrected ROHO Kaggle smoke artifact",
+        "path": "results/roho-smoke-results.zip"
+      },
+      {
+        "id": "evidence_snapshot",
+        "label": "Executed SQL reconstruction of reviewed report evidence",
+        "path": "reports/coauthor-readout/evidence_snapshot.sql"
+      },
+      {
+        "id": "result_summary",
+        "label": "Human-audited smoke result summary",
+        "path": "results/README.md"
+      },
+      {
+        "id": "prospective_protocol",
+        "label": "ROHO experimental protocol v0.1",
+        "path": "PROTOCOL.md"
+      },
+      {
+        "id": "architecture_contract",
+        "label": "ROHO architecture and implementation contract",
+        "path": "ARCHITECTURE.md"
+      },
+      {
+        "id": "research_log",
+        "label": "ROHO research log",
+        "path": "RESEARCH_LOG.md"
+      }
+    ],
+    "cards": [
+      {
+        "id": "test_success_card",
+        "description": "Descriptive test success for every arm in the corrected run.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Test success — every arm",
+            "field": "test_success_rate",
+            "format": "percent"
+          }
+        ]
+      },
+      {
+        "id": "test_tasks_card",
+        "description": "Untouched final-test cases evaluated per arm.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Final-test tasks per arm",
+            "field": "test_tasks",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "accepted_mutations_card",
+        "description": "Proposed edits that survived validation and were deployed.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Accepted mutations",
+            "field": "accepted_mutations",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "distinct_harnesses_card",
+        "description": "Unique final harness hashes across the four evaluated arms.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Distinct final harnesses",
+            "field": "distinct_final_harnesses",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "learned_search_card",
+        "description": "Completed-call diagnosis and proposal tokens used by each learned arm.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Search tokens per learned arm",
+            "field": "search_tokens_per_learned_arm",
+            "format": "number"
+          }
+        ]
+      }
+    ],
+    "charts": [
+      {
+        "id": "search_tokens_by_arm",
+        "title": "Optimization search tokens by experimental arm",
+        "subtitle": "Each learned arm used 918 completed-call tokens; no proposal passed structural validation.",
+        "showDescription": true,
+        "headerMarkdown": "Search cost was incurred even though the learned harnesses never diverged from the fixed baseline.",
+        "intent": "comparison",
+        "question": "How much diagnosis-and-proposal computation did each arm consume before final testing?",
+        "rationale": "A bar chart makes the zero-cost fixed arm and equal non-zero learned-arm costs immediately comparable without implying a time trend.",
+        "type": "bar",
+        "dataset": "arm_results",
+        "sourceId": "evidence_snapshot",
+        "encodings": {
+          "x": {
+            "field": "arm_code",
+            "type": "nominal",
+            "label": "Experimental arm"
+          },
+          "y": {
+            "field": "search_tokens",
+            "type": "quantitative",
+            "format": "number",
+            "label": "Completed-call search tokens"
+          },
+          "tooltip": [
+            {
+              "field": "arm_label",
+              "type": "text",
+              "label": "Arm"
+            },
+            {
+              "field": "search_tokens",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Search tokens"
+            },
+            {
+              "field": "accepted_mutations",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Accepted mutations"
+            },
+            {
+              "field": "test_success_rate",
+              "type": "quantitative",
+              "format": "percent",
+              "label": "Test success"
+            }
+          ]
+        },
+        "xAxisTitle": "Experimental arm",
+        "yAxisTitle": "Search tokens",
+        "valueFormat": "number",
+        "maxRows": 4,
+        "compatibleTypes": [
+          "bar",
+          "horizontalBar"
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "id": "arm_outcomes_table",
+        "title": "Arm-level outcomes after the freeze",
+        "subtitle": "All arms evaluated the same unchanged harness; identical outcomes are therefore expected, not evidence of equivalent optimization methods.",
+        "showDescription": true,
+        "headerMarkdown": "The **harness changed** column is the critical validity check for interpreting the comparative results.",
+        "dataset": "arm_results",
+        "density": "compact",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "arm_code",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "arm_code",
+            "label": "Arm",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "arm_label",
+            "label": "Configuration",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "test_success_rate",
+            "label": "Test success",
+            "type": "percent",
+            "format": "percent",
+            "align": "right"
+          },
+          {
+            "field": "solved_display",
+            "label": "Solved",
+            "type": "text",
+            "align": "right"
+          },
+          {
+            "field": "lost_successes",
+            "label": "Lost baseline successes",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "mean_task_tokens",
+            "label": "Mean task tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "search_tokens",
+            "label": "Search tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "accepted_mutations",
+            "label": "Accepted edits",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "harness_changed",
+            "label": "Harness changed?",
+            "type": "text",
+            "align": "center"
+          }
+        ]
+      },
+      {
+        "id": "task_outcomes_table",
+        "title": "Baseline final-test outcomes by task family",
+        "subtitle": "Because all four arms shared one final harness hash, this five-row baseline view also represents C, D and E.",
+        "showDescription": true,
+        "dataset": "task_results",
+        "density": "comfortable",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "sequence",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "sequence",
+            "label": "#",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "family",
+            "label": "Task family",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "outcome",
+            "label": "Outcome",
+            "type": "text",
+            "align": "center"
+          },
+          {
+            "field": "termination_reason",
+            "label": "Termination",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "steps",
+            "label": "Steps",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "total_tokens",
+            "label": "Task tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "tool_errors",
+            "label": "Tool errors",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "diagnostic",
+            "label": "Observed failure or result",
+            "type": "text",
+            "align": "left"
+          }
+        ]
+      },
+      {
+        "id": "proposal_outcomes_table",
+        "title": "Why the three proposed mutations were rejected",
+        "subtitle": "The proposer emitted valid JSON but targeted a forbidden wrapper key instead of direct mutable component keys.",
+        "showDescription": true,
+        "dataset": "proposal_results",
+        "density": "comfortable",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "arm_code",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "arm_code",
+            "label": "Arm",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "diagnosis",
+            "label": "Diagnosis",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "proposed_change",
+            "label": "Proposed payload",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "rejection_reason",
+            "label": "Controller decision",
+            "type": "text",
+            "align": "left"
+          }
+        ]
+      },
+      {
+        "id": "runtime_ledger_table",
+        "title": "Complete model-call ledger by execution scope",
+        "subtitle": "Token counts are input plus output tokens from completed model calls; seconds are recorded model-call time, not full notebook wall time.",
+        "showDescription": true,
+        "dataset": "runtime_ledger",
+        "density": "compact",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "sequence",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "sequence",
+            "label": "#",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "scope",
+            "label": "Scope",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "purpose",
+            "label": "Purpose",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "calls",
+            "label": "Calls",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "input_tokens",
+            "label": "Input tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "output_tokens",
+            "label": "Output tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "total_tokens",
+            "label": "Total tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "model_call_seconds",
+            "label": "Model-call seconds",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          }
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# ROHO Kaggle Smoke Study: Technical Readout and Scale-Up Decision\n\n**Prepared for:** Saksham Mishra and Amir Hossein Kazemkhani · University of Birmingham  \n**Run date:** 20 September 2026 · **Evidence status:** corrected exploratory feasibility run · **Intended use:** co-author review, not external efficacy claims"
+      },
+      {
+        "id": "technical_summary",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Technical summary\n\n> **Bottom line:** the ROHO execution and evidence pipeline worked end to end, but the optimization hypothesis was not tested. All three learned arms generated the same structurally inadmissible mutation, so the trusted controller rejected every edit and all four arms entered the final test with the identical baseline harness.\n\n- **Engineering feasibility — PASS.** Private Kaggle ingestion, local GPU inference, trace capture, checkpoints, freeze, delayed test opening, reporting and artifact export completed successfully.\n- **Scientific efficacy — INCONCLUSIVE.** Every arm scored 3/5, but C/D/E made no harness change. There is no observed comparison between optimized and fixed harnesses.\n- **Regression claim — NOT ESTIMABLE FOR MUTATION SAFETY.** The recorded lost-success count is 0/3 for each arm, but this is vacuous for C/D/E because their final harness hash equals A.\n- **Scale-up decision — NO-GO.** Do not launch the larger pilot until a fresh smoke run produces admissible proposals and exercises candidate evaluation plus at least one promotion gate."
+      },
+      {
+        "id": "headline_metrics",
+        "type": "metric-strip",
+        "cardIds": [
+          "test_success_card",
+          "test_tasks_card",
+          "accepted_mutations_card",
+          "distinct_harnesses_card",
+          "learned_search_card"
+        ]
+      },
+      {
+        "id": "research_question",
+        "type": "markdown",
+        "sourceId": "prospective_protocol",
+        "body": "## What this experiment was intended to test\n\nThe prospective primary question is whether **task-level retention gates** reduce unseen-task regression relative to **aggregate non-decrease gates**, under matched search-resource ceilings, without materially sacrificing success or increasing task-time token use. The intended primary contrast is D versus C. Secondary contrasts examine failure-directed proposal generation and one- versus three-component mutation budgets.\n\nThis smoke run was deliberately smaller: one frozen local model, one optimization iteration, one candidate slot per learned arm, and five train, five development and five test tasks. It was a plumbing and feasibility study—not a powered test of the ROHO hypothesis."
+      },
+      {
+        "id": "search_cost_finding",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Finding 1 — search cost occurred without a valid search step\n\nArms C, D and E each consumed **918 completed-call tokens** for failure diagnosis and proposal generation. Arm A consumed none. Because all three candidate slots failed structural validation, none triggered train/development rollout, gate comparison or promotion. The key current bottleneck is therefore **proposal-contract reliability**, not regression-gate behavior."
+      },
+      {
+        "id": "search_chart",
+        "type": "chart",
+        "chartId": "search_tokens_by_arm"
+      },
+      {
+        "id": "arm_findings",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Finding 2 — identical final scores do not establish method equivalence\n\nA, C, D and E each solved three of five final-test cases with mean task-time token use of 602.6. All four final harnesses share SHA-256 `be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82`. The learned-arm rows are repeated executions of the baseline configuration, so the observed tie cannot support claims about failure direction, task-level retention gates or edit budgets."
+      },
+      {
+        "id": "arm_table",
+        "type": "table",
+        "tableId": "arm_outcomes_table"
+      },
+      {
+        "id": "failure_analysis",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Failure analysis — the proposer violated the candidate schema\n\nFor C, D and E, the classifier returned `unknown`. The proposer then emitted the same JSON payload: a `changes.agent_harness.new_value.memory_policy` wrapper. ROHO only permits direct edits to six allowlisted logical components. The controller resolved the payload to no permitted changes and rejected it as **`invalid_proposal: Empty changes or forbidden component`**.\n\nThis is desirable fail-closed behavior: the optimizer could not mutate an unrecognized component or weaken the evaluator. It is also the reason the experiment never reached the causal comparison it was designed to make."
+      },
+      {
+        "id": "proposal_table",
+        "type": "table",
+        "tableId": "proposal_outcomes_table"
+      },
+      {
+        "id": "task_analysis",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Task-level diagnostic\n\nThe unchanged baseline succeeded on structured retrieval, arithmetic calculation and table aggregation. It failed the filesystem task by reading the correct source but writing the unrelated arithmetic result `10` instead of the uppercase text. It failed the multi-tool task after emitting two JSON tool calls in one response; the parser reported `Extra data`. These two failures are plausible optimization targets, but this run did not produce valid targeted edits."
+      },
+      {
+        "id": "task_table",
+        "type": "table",
+        "tableId": "task_outcomes_table"
+      },
+      {
+        "id": "experimental_design",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Executed design and controls\n\n- **Stage:** `exploratory_pilot`; synthetic shared-template tasks; one seed.\n- **Data:** 5 train, 5 development and 5 final-test cases across filesystem, structured retrieval, calculation, table and multi-tool families.\n- **Arms:** A fixed; C failure-directed with aggregate gate and three-component budget; D failure-directed with task-level retention gate and three-component budget; E as D with a one-component budget. B and F were not run.\n- **Search:** 1 iteration × 1 candidate slot for each learned arm; maximum 6 task steps; 192 new tokens per model call; two history pairs; 120-second task limit; 250,000-token search ceiling per arm.\n- **Isolation:** training failures were available to the optimizer; final-test data opened only after the freeze. The opened test cases must not be reused for tuning.\n- **Baseline:** train success 3/5 with 601.0 mean tokens; development success 3/5 with 603.8 mean tokens.\n- **Executed work:** 30 task episodes and 84 completed model calls totaling 20,830 tokens and 80.4 recorded model-call seconds."
+      },
+      {
+        "id": "runtime_table",
+        "type": "table",
+        "tableId": "runtime_ledger_table"
+      },
+      {
+        "id": "model_environment",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Model and runtime\n\n- **Model:** `Qwen/Qwen2.5-1.5B-Instruct`\n- **Resolved revision:** `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`\n- **Backend:** local Hugging Face inference\n- **Accelerator:** free Kaggle Tesla T4 on `cuda:0`\n- **Precision:** float32\n- **Context ceiling:** 8,192 tokens\n- **Software:** Torch `2.10.0+cu128`; Transformers `4.57.6`\n- **Run seed / dataset seed:** `20260919` / `91703`"
+      },
+      {
+        "id": "precision_incident",
+        "type": "markdown",
+        "sourceId": "research_log",
+        "body": "## Excluded precision incident and corrective action\n\nThe first T4 attempt used float16 and produced non-finite sampling probabilities. A temporary sanitizer prevented the CUDA exception but exposed uniformly corrupted exclamation-mark generations, confirming numerical failure rather than meaningful model behavior. That attempt was excluded. The adapter was changed to float32, and a sane-generation preflight was added before a run may open. The corrected artifact summarized here was then executed afresh."
+      },
+      {
+        "id": "definitions",
+        "type": "markdown",
+        "sourceId": "prospective_protocol",
+        "body": "## Metric definitions\n\n- **Task success rate:** externally graded successful cases divided by attempted cases.\n- **Lost baseline successes:** cases solved by frozen H0 but failed by the final arm harness, reported with the number of H0 successes as denominator.\n- **Mean task tokens:** mean input-plus-output model tokens per final-test task.\n- **Search tokens:** completed diagnosis/proposal model-call tokens for an optimization arm; shared baseline and final-test inference are excluded.\n- **Accepted mutation:** a candidate that passes structural validation, common eligibility conditions and the arm-specific promotion gate.\n- **Regression gate:** a development-set acceptance rule; it does not guarantee unseen-task safety."
+      },
+      {
+        "id": "limitations",
+        "type": "markdown",
+        "body": "## Limitations and claim boundary\n\n1. **Five test cases are descriptive only.** There is one case per family, one dataset seed and no inferential uncertainty estimate.\n2. **The methods were not behaviorally separated.** With zero admissible candidates, neither aggregate nor task-level gates were exercised.\n3. **Zero observed loss is uninformative here.** An unchanged harness cannot demonstrate regression-safe improvement.\n4. **Shared templates limit independence and external validity.** This is not the planned grouped 300-task main benchmark.\n5. **A 1.5B model may be the limiting proposer.** Prompt repair should be tested first; a proposer change would be a separately frozen design revision.\n6. **Token counts are not cost, energy or latency equivalence.** The report shows recorded model-call seconds, not full notebook wall time.\n7. **The fp16 attempt is diagnostic, not a competing result.** Only the fresh float32 artifact is included in the scientific readout.\n8. **No medical or business-domain conclusion follows.** This run validates a generic synthetic tool-agent substrate only."
+      },
+      {
+        "id": "recommendation",
+        "type": "markdown",
+        "body": "## Recommended next experiment\n\n> **Decision:** GO for one schema-repair smoke run; NO-GO for the larger pilot.\n\n1. Replace the free-form proposal instruction with a frozen, explicit direct-key schema and at least one positive and one forbidden example. Prefer grammar- or schema-constrained decoding if the local stack supports it reliably.\n2. Unit-test syntactic and allowlist validity without opening any held-out benchmark outcomes. Log the classifier and proposer raw outputs unchanged.\n3. Generate a **fresh dataset seed and new test batch**. Never tune against the already opened five test cases.\n4. Re-run a small smoke with multiple prespecified candidate slots so proposal validity is measurable. Predeclare an operational admissibility threshold before execution; it is a launch criterion, not a scientific endpoint.\n5. Require at least one structurally valid candidate to reach full train/development evaluation before considering the optimization loop exercised. A promotion is desirable but should never be forced.\n6. Scale only after traces confirm that candidate evaluation, at least one arm-specific gate, freeze and untouched final testing all execute as designed.\n7. If Qwen 1.5B still cannot reliably follow the candidate contract, freeze a more capable approved local proposer while keeping the task model, prompts, budgets and comparisons otherwise controlled."
+      },
+      {
+        "id": "coauthor_questions",
+        "type": "markdown",
+        "body": "## Decisions for co-author review\n\n- Should the next smoke separate the failure classifier from the proposer model, or first repair only the output contract?\n- What minimum proposal-admissibility threshold should be preregistered as an operational feasibility gate?\n- Should the next smoke retain one candidate per arm for strict comparability, or use three slots to estimate validity while staying cheap?\n- Is a 1.5B model scientifically aligned with the intended local-company deployment claim, or should the paper frame it strictly as a resource-constrained lower bound?\n- Which business-domain benchmark should follow the synthetic substrate so optimization remains coupled to intended product behavior as the end product evolves?"
+      },
+      {
+        "id": "reproducibility",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## Reproducibility checkpoint\n\n- **Result archive:** `results/roho-smoke-results.zip` — 34,514 bytes\n- **Archive SHA-256:** `4d0eafcb592394c8e61868537de1eb7b13de0ffb311f6e2582757e9b1f81efbd`\n- **Freeze hash:** `e7f82d744dbf75802ddd34ea9bf3bd513337529af27b712f2cf48e67d4abd228`\n- **Test hash:** `5df1ea40fbbbc51d26c5ab4cdf06bbdd15333bedb732a2f498328743817b94ee`\n- **Source hash:** `25b46732c318763c2aa80f5158301a5184d7aa8c6b04157cf32eed0d8f4cf51d`\n- **Contents:** report, state/freeze manifest, environment and model records, model-call ledger, test summary/outcomes and 30 episode traces.\n\nThe archive validates with `unzip -t`. The repository's automated suite passed 26 tests after the float32/preflight correction."
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-09-20T10:39:24Z",
+    "status": "ready",
+    "datasets": {
+      "headline_metrics": [
+        {
+          "test_success_rate": 0.6,
+          "test_tasks": 5,
+          "accepted_mutations": 0,
+          "distinct_final_harnesses": 1,
+          "search_tokens_per_learned_arm": 918,
+          "total_completed_call_tokens": 20830,
+          "completed_model_calls": 84
+        }
+      ],
+      "arm_results": [
+        {
+          "arm_code": "A",
+          "arm_label": "Fixed H0",
+          "proposal_guidance": "None",
+          "development_gate": "None",
+          "edit_budget_components": 0,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0.0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 0,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm_code": "C",
+          "arm_label": "Failure-directed · aggregate gate · budget 3",
+          "proposal_guidance": "Failure-directed with enforced mask",
+          "development_gate": "Aggregate non-decrease",
+          "edit_budget_components": 3,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0.0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 918,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm_code": "D",
+          "arm_label": "Failure-directed · task gate · budget 3",
+          "proposal_guidance": "Failure-directed with enforced mask",
+          "development_gate": "Task-level zero observed loss",
+          "edit_budget_components": 3,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0.0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 918,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm_code": "E",
+          "arm_label": "Failure-directed · task gate · budget 1",
+          "proposal_guidance": "Failure-directed with enforced mask",
+          "development_gate": "Task-level zero observed loss",
+          "edit_budget_components": 1,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0.0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 918,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        }
+      ],
+      "task_results": [
+        {
+          "sequence": 1,
+          "task_id": "test-0000",
+          "family": "Filesystem",
+          "outcome": "Failed",
+          "success": false,
+          "termination_reason": "finished",
+          "steps": 4,
+          "input_tokens": 835,
+          "output_tokens": 78,
+          "total_tokens": 913,
+          "tool_errors": 0,
+          "diagnostic": "Read delta38, then incorrectly wrote 10 and described it as the uppercase result."
+        },
+        {
+          "sequence": 2,
+          "task_id": "test-0001",
+          "family": "Structured retrieval",
+          "outcome": "Solved",
+          "success": true,
+          "termination_reason": "finished",
+          "steps": 3,
+          "input_tokens": 771,
+          "output_tokens": 57,
+          "total_tokens": 828,
+          "tool_errors": 0,
+          "diagnostic": "Retrieved the required record and returned 518."
+        },
+        {
+          "sequence": 3,
+          "task_id": "test-0002",
+          "family": "Calculation",
+          "outcome": "Solved",
+          "success": true,
+          "termination_reason": "finished",
+          "steps": 2,
+          "input_tokens": 375,
+          "output_tokens": 33,
+          "total_tokens": 408,
+          "tool_errors": 0,
+          "diagnostic": "Computed and returned 560."
+        },
+        {
+          "sequence": 4,
+          "task_id": "test-0003",
+          "family": "Table query",
+          "outcome": "Solved",
+          "success": true,
+          "termination_reason": "finished",
+          "steps": 2,
+          "input_tokens": 390,
+          "output_tokens": 40,
+          "total_tokens": 430,
+          "tool_errors": 0,
+          "diagnostic": "Aggregated the requested rows and returned 94."
+        },
+        {
+          "sequence": 5,
+          "task_id": "test-0004",
+          "family": "Multi-tool workflow",
+          "outcome": "Failed",
+          "success": false,
+          "termination_reason": "tool_error",
+          "steps": 2,
+          "input_tokens": 380,
+          "output_tokens": 54,
+          "total_tokens": 434,
+          "tool_errors": 1,
+          "diagnostic": "Emitted two JSON tool calls in one response; parser failed with Extra data."
+        }
+      ],
+      "proposal_results": [
+        {
+          "arm_code": "C",
+          "iteration": 0,
+          "slot": 0,
+          "diagnosis": "unknown",
+          "proposed_change": "{\"changes\":{\"agent_harness\":{\"new_value\":{\"memory_policy\":\"last_results\"}}},\"hypothesis\":\"Restricts the memory usage for better performance.\"}",
+          "rejection_reason": "invalid_proposal: Empty changes or forbidden component",
+          "eligible": false
+        },
+        {
+          "arm_code": "D",
+          "iteration": 0,
+          "slot": 0,
+          "diagnosis": "unknown",
+          "proposed_change": "{\"changes\":{\"agent_harness\":{\"new_value\":{\"memory_policy\":\"last_results\"}}},\"hypothesis\":\"Restricts the memory usage for better performance.\"}",
+          "rejection_reason": "invalid_proposal: Empty changes or forbidden component",
+          "eligible": false
+        },
+        {
+          "arm_code": "E",
+          "iteration": 0,
+          "slot": 0,
+          "diagnosis": "unknown",
+          "proposed_change": "{\"changes\":{\"agent_harness\":{\"new_value\":{\"memory_policy\":\"last_results\"}}},\"hypothesis\":\"Restricts the memory usage for better performance.\"}",
+          "rejection_reason": "invalid_proposal: Empty changes or forbidden component",
+          "eligible": false
+        }
+      ],
+      "runtime_ledger": [
+        {
+          "sequence": 1,
+          "scope": "baseline",
+          "purpose": "Shared train/development baseline",
+          "calls": 26,
+          "input_tokens": 5499,
+          "output_tokens": 525,
+          "total_tokens": 6024,
+          "model_call_seconds": 23.7968
+        },
+        {
+          "sequence": 2,
+          "scope": "C",
+          "purpose": "Diagnosis and proposal search",
+          "calls": 2,
+          "input_tokens": 869,
+          "output_tokens": 49,
+          "total_tokens": 918,
+          "model_call_seconds": 2.602
+        },
+        {
+          "sequence": 3,
+          "scope": "D",
+          "purpose": "Diagnosis and proposal search",
+          "calls": 2,
+          "input_tokens": 869,
+          "output_tokens": 49,
+          "total_tokens": 918,
+          "model_call_seconds": 2.496
+        },
+        {
+          "sequence": 4,
+          "scope": "E",
+          "purpose": "Diagnosis and proposal search",
+          "calls": 2,
+          "input_tokens": 869,
+          "output_tokens": 49,
+          "total_tokens": 918,
+          "model_call_seconds": 2.5089
+        },
+        {
+          "sequence": 5,
+          "scope": "test-A",
+          "purpose": "Final test for A",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.2836
+        },
+        {
+          "sequence": 6,
+          "scope": "test-C",
+          "purpose": "Final test for C",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.1022
+        },
+        {
+          "sequence": 7,
+          "scope": "test-D",
+          "purpose": "Final test for D",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.2222
+        },
+        {
+          "sequence": 8,
+          "scope": "test-E",
+          "purpose": "Final test for E",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.4007
+        }
+      ]
+    },
+    "accessIssues": []
+  },
+  "sources": [
+    {
+      "id": "corrected_artifact",
+      "label": "Corrected ROHO Kaggle smoke artifact",
+      "path": "results/roho-smoke-results.zip",
+      "query": {
+        "engine": "Local ZIP and JSON audit",
+        "description": "Reviewed test_summary.json, test_outcomes.json, state.json, model.json, test_opened.json, model_calls.jsonl and all episode records from the corrected float32 Kaggle run.",
+        "language": "jq and deterministic reconciliation",
+        "executed_at": "2026-09-20T10:39:24Z",
+        "tables_used": [
+          "test_summary.json",
+          "test_outcomes.json",
+          "state.json",
+          "model.json",
+          "test_opened.json",
+          "model_calls.jsonl",
+          "episodes/*.json"
+        ],
+        "filters": [
+          "Corrected float32 run only",
+          "Excluded prior fp16 numerical-failure attempt",
+          "Final-test arm A used for task-family diagnostics because all final harness hashes are identical"
+        ],
+        "metric_definitions": [
+          "Task success = successful externally graded tasks / attempted tasks",
+          "Mean task tokens = mean(input_tokens + output_tokens) across final-test tasks",
+          "Search tokens = completed diagnosis/proposal input and output tokens for the named arm",
+          "Lost success = task solved by baseline H0 and failed by the evaluated final harness"
+        ]
+      }
+    },
+    {
+      "id": "evidence_snapshot",
+      "label": "Executed SQL reconstruction of reviewed report evidence",
+      "path": "reports/coauthor-readout/evidence_snapshot.sql",
+      "query": {
+        "engine": "SQLite",
+        "description": "Executed local reconstruction of the reviewed arm, task, proposal and model-call ledger rows used by native report widgets. Values were reconciled to the corrected ZIP before execution.",
+        "language": "SQL",
+        "executed_at": "2026-09-20T10:39:24Z",
+        "tables_used": [
+          "arm_results",
+          "task_results",
+          "proposal_results",
+          "runtime_ledger"
+        ],
+        "filters": [
+          "Corrected float32 run only",
+          "Arm A task rows used because all final harness hashes are identical"
+        ],
+        "metric_definitions": [
+          "Task success = successful externally graded tasks / attempted tasks",
+          "Mean task tokens = mean(input_tokens + output_tokens) across final-test tasks",
+          "Search tokens = completed diagnosis/proposal input and output tokens for the named arm",
+          "Accepted mutations = proposals surviving structural validation and promotion gates"
+        ]
+      }
+    },
+    {
+      "id": "result_summary",
+      "label": "Human-audited smoke result summary",
+      "path": "results/README.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Maintainer-authored interpretation, integrity record and next-decision note for the corrected artifact.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    },
+    {
+      "id": "prospective_protocol",
+      "label": "ROHO experimental protocol v0.1",
+      "path": "PROTOCOL.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Prospective research questions, arms, gates, metrics, isolation rules and scale-up criteria.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    },
+    {
+      "id": "architecture_contract",
+      "label": "ROHO architecture and implementation contract",
+      "path": "ARCHITECTURE.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Trusted-controller boundary, six editable components, candidate contract, trace schema and algorithm contract.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    },
+    {
+      "id": "research_log",
+      "label": "ROHO research log",
+      "path": "RESEARCH_LOG.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Chronological execution record including the excluded fp16 numerical incident and corrective rerun.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    }
+  ],
+  "package_info": {
+    "artifactKind": "technical-research-report",
+    "audience": "research co-author",
+    "authors": [
+      "Saksham Mishra",
+      "Amir Hossein Kazemkhani"
+    ],
+    "affiliation": "University of Birmingham",
+    "evidenceStage": "exploratory feasibility"
+  }
+}

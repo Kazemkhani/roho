@@ -1,0 +1,13 @@
+{
+  "audit": "passed",
+  "archive_sha256": "4d0eafcb592394c8e61868537de1eb7b13de0ffb311f6e2582757e9b1f81efbd",
+  "episodes_regraded": 30,
+  "recorded_successes_confirmed": 18,
+  "per_call_episode_metering_checked": 0,
+  "fixture_hashes": {
+    "dev": "1b4bf423ee049a660770293194f88be7b5d26cf52cad582a4ddca7deec656769",
+    "test": "5df1ea40fbbbc51d26c5ab4cdf06bbdd15333bedb732a2f498328743817b94ee",
+    "train": "54cf5958a623482d97c4521dee154649761a68b0ce6c7633d48823df392297b5"
+  },
+  "limits": "Shared pilot specification; not independent task design, full tool replay, or trace-authenticity proof."
+}

@@ -7,7 +7,8 @@ from .agent import episode
 from .backend import BudgetExceeded, HFBackend, MockBackend
 from .benchmark import make_tasks, dataset_hash
 from .common import canonical, digest, parse_object, read_json, write_json
-from .harness import H0, ARMS, MASKS, OPTIONS, apply_candidate, eligible, summarize, lost_successes
+from .harness import H0, ARMS, MASKS, apply_candidate, eligible, summarize, lost_successes, operator_contract
+from .prompts import PROMPT_VERSION, classifier_messages, parse_diagnosis, proposer_messages
 
 
 def source_hash():
@@ -15,6 +16,15 @@ def source_hash():
 
 
 def validate_config(config):
+    profile = config.get("operator_profile", "legacy-v1")
+    operator_contract(profile)
+    proposer = config.get("proposer", "flat-json-v1")
+    if proposer not in ("flat-json-v1", "staged-plan-v1"):
+        raise ValueError("Unknown proposer")
+    if (profile == "effective-v2") != (proposer == "staged-plan-v1"):
+        raise ValueError("Effective-v2 and staged-plan-v1 must be selected together")
+    if config.get("classifier_decoder", "unconstrained") not in ("unconstrained", "finite-json-enum-v1"):
+        raise ValueError("Unknown classifier decoder")
     if config.get("stage") != "exploratory_pilot":
         raise ValueError("This release supports exploratory pilots only, not the main study")
     for key in ("seed", "dataset_seed", "iterations", "candidates", "max_steps", "max_new_tokens", "max_context", "history_pairs", "task_seconds", "search_tokens_per_arm"):
@@ -84,6 +94,11 @@ def run(config_path, output, kind="hf", resume=False):
         root.mkdir(parents=True, exist_ok=True)
         state = {"signature": signature, "source_hash": source_hash(), "config": config, "backend": kind, "arms": {}, "proposals": {}, "decisions": [], "frozen": False, "stage": "exploratory_pilot", "python": platform.python_version()}
         write_json(state_path, state)
+    state["prompt_version"] = PROMPT_VERSION
+    state.setdefault("diagnoses", {})
+    state.setdefault("proposal_stages", {})
+    operator_profile = config.get("operator_profile", "legacy-v1")
+    _, masks = operator_contract(operator_profile)
     train = make_tasks("train", config["tasks"]["train"], config["dataset_seed"])
     dev = make_tasks("dev", config["tasks"]["dev"], config["dataset_seed"])
     state["dataset_hashes"] = {"train": dataset_hash(train), "dev": dataset_hash(dev)}
@@ -115,25 +130,46 @@ def run(config_path, output, kind="hf", resume=False):
                     if saved is None:
                         diagnosis = "unknown"
                         if ARMS[arm]["directed"]:
-                            text, _ = backend.complete([
-                                {"role": "system", "content": "ROHO_CLASSIFY: Classify these failed agent traces. Return only JSON with failure_class, one of " + canonical(list(MASKS))},
-                                {"role": "user", "content": canonical(evidence)}
-                            ], 96, seed)
-                            try:
-                                diagnosis = parse_object(text).get("failure_class", "unknown")
-                                if diagnosis not in MASKS:
-                                    diagnosis = "unknown"
-                            except (ValueError, TypeError):
-                                diagnosis = "unknown"
-                        allowed = MASKS[diagnosis] if ARMS[arm]["directed"] else list(H0)
-                        proposal_text, _ = backend.complete([
-                            {"role": "system", "content": 'ROHO_PROPOSE: Improve an agent harness. Return only {"changes":{component:new_value},"hypothesis":"brief reason"}. Do not change unrelated components. No executable code. Valid policy values: ' + canonical(OPTIONS)},
-                            {"role": "user", "content": canonical({"parent": incumbent, "failures": evidence, "allowed_components": allowed, "component_budget": ARMS[arm]["budget"], "proposal_slot": slot})}
-                        ], 768, seed, temperature=.7)
-                        saved = {"diagnosis": diagnosis, "text": proposal_text, "parent_hash": digest(incumbent)}
+                            diagnosis_record = state["diagnoses"].get(key)
+                            if diagnosis_record is None:
+                                decoder = config.get("classifier_decoder", "unconstrained")
+                                options = {} if decoder == "unconstrained" else {
+                                    "choices": [canonical({"failure_class": label}) for label in sorted(MASKS)]}
+                                text, usage = backend.complete(classifier_messages(evidence), 96, seed, **options)
+                                diagnosis, status = parse_diagnosis(text)
+                                diagnosis_record = {"text": text, "failure_class": diagnosis,
+                                                    "status": status, "usage": usage,
+                                                    "parent_hash": digest(incumbent), "decoder": decoder}
+                                state["diagnoses"][key] = diagnosis_record
+                                write_json(state_path, state)
+                            diagnosis = diagnosis_record["failure_class"]
+                            if diagnosis_record["parent_hash"] != digest(incumbent):
+                                raise ValueError("Diagnosis parent mismatch")
+                            if diagnosis == "unknown":
+                                # Abstention consumes the slot; do not ask for impossible edits.
+                                raise ValueError("diagnosis_" + diagnosis_record["status"])
+                        allowed = masks[diagnosis] if ARMS[arm]["directed"] else list(H0)
+                        if config.get("proposer", "flat-json-v1") == "staged-plan-v1":
+                            from .proposal import staged_proposal
+                            stages = state["proposal_stages"].setdefault(key, {})
+                            saved = staged_proposal(incumbent, evidence, allowed, ARMS[arm]["budget"],
+                                slot, diagnosis, backend, seed, stages,
+                                lambda: write_json(state_path, state), operator_profile)
+                        else:
+                            proposal_text, usage = backend.complete(
+                                proposer_messages(incumbent, evidence, allowed, ARMS[arm]["budget"], slot),
+                                768, seed, temperature=.7)
+                            saved = {"diagnosis": diagnosis, "text": proposal_text,
+                                     "parent_hash": digest(incumbent), "usage": usage,
+                                     "prompt_version": PROMPT_VERSION}
                         state["proposals"][key] = saved
                         write_json(state_path, state)
-                    candidate, components = apply_candidate(incumbent, parse_object(saved["text"]), arm, saved["diagnosis"], backend.encode)
+                    if saved["parent_hash"] != digest(incumbent):
+                        raise ValueError("Proposal parent mismatch")
+                    if saved.get("status") == "abstained":
+                        raise ValueError("proposal_abstained")
+                    candidate, components = apply_candidate(incumbent, parse_object(saved["text"]), arm,
+                        saved["diagnosis"], backend.encode, operator_profile)
                     candidate_hash = digest(candidate)
                     earlier = [d for d in state["decisions"] if d["arm"] == arm and d["iteration"] == iteration and d["slot"] < slot]
                     if any(d.get("candidate_hash") == candidate_hash for d in earlier):

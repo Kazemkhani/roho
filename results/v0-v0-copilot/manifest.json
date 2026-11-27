@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "1.0.0",
+  "id": "d81b4472-3392-5b54-a113-7e0c8b65f304",
+  "developer": {
+    "name": "RUYA local test",
+    "websiteUrl": "https://example.invalid",
+    "privacyUrl": "https://example.invalid/privacy",
+    "termsOfUseUrl": "https://example.invalid/terms"
+  },
+  "name": {
+    "short": "v0",
+    "full": "v0"
+  },
+  "description": {
+    "short": "Clause Agent",
+    "full": "Check each clause of an LTSA renewal redline against our standard terms. For each clause, say whether it changes escalation, the availability guarantee or the liquidated-damages cap, and whether we need to push back."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0C5C5C",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "ruya",
+        "file": "declarativeAgent.json"
+      }
+    ]
+  }
+}

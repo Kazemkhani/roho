@@ -36,26 +36,49 @@ ARMS = {
 }
 
 
-def apply_candidate(parent, proposal, arm, diagnosis, encode):
+def operator_contract(profile="legacy-v1"):
+    """Versioned vocabulary; never reinterpret a completed pilot's frozen source."""
+    if profile == "legacy-v1":
+        return copy.deepcopy(OPTIONS), copy.deepcopy(MASKS)
+    if profile != "effective-v2":
+        raise ValueError("Unknown operator profile")
+    options, masks = copy.deepcopy(OPTIONS), copy.deepcopy(MASKS)
+    # read_first is an alias of standard in this runtime, not another treatment.
+    options["tool_policy"].remove("read_first")
+    # Tool ordering cannot repair an action schema. A generated prompt can request
+    # the required serialization; recovery controls whether feedback is received.
+    masks["tool_argument"] = ["system_prompt", "recovery_policy"]
+    # A missing-artifact check permits correction only if recovery also allows it.
+    masks["verification"] = ["verification_policy", "system_prompt", "recovery_policy"]
+    masks["recovery"] = ["recovery_policy", "context_policy", "system_prompt"]
+    return options, masks
+
+
+def apply_candidate(parent, proposal, arm, diagnosis, encode, operator_profile="legacy-v1"):
+    options, masks = operator_contract(operator_profile)
     if set(proposal) != {"changes", "hypothesis"}:
         raise ValueError("Proposal must have only changes and hypothesis")
     changes = proposal["changes"]
     if not isinstance(changes, dict) or not isinstance(proposal["hypothesis"], str):
         raise ValueError("Malformed proposal")
+    if operator_profile == "effective-v2" and not proposal["hypothesis"].strip():
+        raise ValueError("Empty generated hypothesis")
     if not changes or not set(changes) <= set(H0):
         raise ValueError("Empty changes or forbidden component")
     child = copy.deepcopy(parent)
     child.update(changes)
     if not isinstance(child["system_prompt"], str) or len(child["system_prompt"]) > 12000:
         raise ValueError("Invalid prompt")
-    for component, allowed in OPTIONS.items():
+    if operator_profile == "effective-v2" and not child["system_prompt"].strip():
+        raise ValueError("Empty generated prompt")
+    for component, allowed in options.items():
         value = child[component]
         if type(value) is not type(allowed[0]) or value not in allowed:
             raise ValueError(f"Invalid {component}")
     actual = [k for k in H0 if child[k] != parent[k]]
     if not actual or len(actual) > ARMS[arm]["budget"]:
         raise ValueError("Empty diff or component budget exceeded")
-    if ARMS[arm]["directed"] and not set(actual) <= set(MASKS.get(diagnosis, [])):
+    if ARMS[arm]["directed"] and not set(actual) <= set(masks.get(diagnosis, [])):
         raise ValueError("Failure-directed mask violated")
     total = 0
     for k in actual:
@@ -107,4 +130,3 @@ def eligible(parent_train, parent_dev, child_train, child_dev, baseline, gate):
     else:
         raise ValueError("Unknown gate")
     return ok, "eligible" if ok else "development_gate"
-

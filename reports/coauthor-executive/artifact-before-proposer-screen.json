@@ -1,0 +1,2168 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "ROHO research briefing",
+    "description": "Co-author research briefing · four audited pilots · current software readiness · methods, limits and decisions",
+    "generatedAt": "2026-09-21T23:41:41.463Z",
+    "sources": [
+      {
+        "id": "corrected_artifact",
+        "label": "Corrected ROHO Kaggle smoke artifact",
+        "path": "results/roho-smoke-results.zip"
+      },
+      {
+        "id": "evidence_snapshot",
+        "label": "Executed SQL reconstruction of reviewed report evidence",
+        "path": "reports/coauthor-readout/evidence_snapshot.sql",
+        "query": {
+          "engine": "SQLite",
+          "description": "Executed local reconstruction of the reviewed arm, task, proposal and model-call ledger rows used by native report widgets. Values were reconciled to the corrected ZIP before execution. Independently reconciled again on 22 September 2026 using reports/coauthor-readout/verify_evidence.py against results/roho-smoke-results.zip. The SQL reconstruction is a presentation transform, not the experiment generator. Independently reconciled again on 22 September 2026 using reports/coauthor-readout/verify_evidence.py against results/roho-smoke-results.zip. The SQL reconstruction is a presentation transform, not the experiment generator.",
+          "language": "SQL",
+          "executed_at": "2026-09-20T10:39:24Z",
+          "tables_used": [
+            "arm_results",
+            "task_results",
+            "proposal_results",
+            "runtime_ledger"
+          ],
+          "filters": [
+            "Corrected float32 run only",
+            "Arm A task rows used because all final harness hashes are identical"
+          ],
+          "metric_definitions": [
+            "Task success = successful externally graded tasks / attempted tasks",
+            "Mean task tokens = mean(input_tokens + output_tokens) across final-test tasks",
+            "Search tokens = completed diagnosis/proposal input and output tokens for the named arm",
+            "Accepted mutations = proposals surviving structural validation and promotion gates"
+          ]
+        }
+      },
+      {
+        "id": "result_summary",
+        "label": "Human-audited smoke result summary",
+        "path": "results/README.md"
+      },
+      {
+        "id": "prospective_protocol",
+        "label": "ROHO experimental protocol v0.1",
+        "path": "PROTOCOL.md"
+      },
+      {
+        "id": "architecture_contract",
+        "label": "ROHO architecture and implementation contract",
+        "path": "ARCHITECTURE.md"
+      },
+      {
+        "id": "research_log",
+        "label": "ROHO research log",
+        "path": "RESEARCH_LOG.md"
+      },
+      {
+        "id": "contract_v2",
+        "label": "Contract-v2 prospectively written protocol",
+        "path": "CONTRACT_SMOKE_PROTOCOL.md",
+        "query": {
+          "engine": "Reviewed immutable research artifacts",
+          "language": "JSON / Python",
+          "description": "Preserved design preceding the completed contract-v2 pilot; not the source of empirical outcomes. The separate finite-label follow-up uses ENUM_SMOKE_PROTOCOL.md.",
+          "executed_at": "2026-09-21T21:51:38.545Z"
+        }
+      },
+      {
+        "id": "current_audit",
+        "label": "Current software checks — not a new model experiment",
+        "path": "reports/coauthor-executive/readiness-audit.json",
+        "query": {
+          "engine": "Reviewed local ROHO source and checks",
+          "language": "Python / JSON / Markdown",
+          "description": "113 local unittest checks pass. Four immutable archive audits and 340 episode-grade reconstructions pass. Frozen staged GPU source had 64 tests; later tests are local software validation, not empirical observations.",
+          "executed_at": "2026-09-21T23:41:41.463Z"
+        }
+      },
+      {
+        "id": "implementation_status",
+        "label": "Main-study implementation gaps",
+        "path": "IMPLEMENTATION_STATUS.md",
+        "query": {
+          "engine": "Reviewed project artifact",
+          "description": "Reviewed alongside PROTOCOL.md and SUBMISSION_STATUS.md. Historical statements that no experiments ran or the repository is private are not adopted as current facts.",
+          "language": "Markdown / Python",
+          "executed_at": "2026-09-21T20:48:37.346Z"
+        }
+      },
+      {
+        "id": "contract_results",
+        "label": "Contract-v2 independent result audit",
+        "path": "results/contract-smoke-audit.json",
+        "query": {
+          "engine": "Reviewed immutable research artifacts",
+          "language": "JSON / Python",
+          "description": "Recomputed by scripts/audit_contract_smoke.py from results/roho-contract-smoke-results.zip; SHA-256 6b5b45b09735ea57b39b5351350ff25807ba533ad6c302adb2bb73f7fa433a3b. Source ZIP, freeze, candidates, gates, episodes and metering reconciled. Exploratory pilot, not main study.",
+          "executed_at": "2026-09-21T21:51:38.545Z"
+        }
+      },
+      {
+        "id": "finite_results",
+        "label": "Finite-label independent result audit",
+        "path": "results/enum-smoke-audit.json",
+        "query": {
+          "engine": "SQLite 3 with JSON1 and CLI readfile",
+          "language": "SQL",
+          "description": "Recomputed by scripts/audit_contract_smoke.py --profile enum from results/roho-enum-smoke-results.zip; SHA-256 e04f3f32c40784eb6e5e6b219281f9815e7a1afda78e3202d975fe15db6ffd80. Frozen source 93a174bc377727e34c36f3a5c8527e463364bcc273ff41626121e41d977b5bb4. All planned slots and completed-call accounting reconciled. See results/ENUM_SMOKE_FINDINGS.md for code-level operator equivalence.",
+          "executed_at": "2026-09-21T21:51:38.545Z",
+          "sql": "-- Final outcomes from the independently reconciled finite-label archive.\nSELECT key AS arm,\n  CASE key WHEN 'A' THEN 'Fixed H0'\n    WHEN 'B' THEN 'Unguided · aggregate · budget 3'\n    WHEN 'C' THEN 'Directed · aggregate · budget 3'\n    WHEN 'D' THEN 'Directed · task retention · budget 3'\n    WHEN 'E' THEN 'Directed · task retention · budget 1' END AS configuration,\n  json_extract(value, '$.solved') || ' / ' || json_extract(value, '$.n') AS solved,\n  json_extract(value, '$.anchor_regression.lost') || ' / ' ||\n    json_extract(value, '$.anchor_regression.previously_solved') AS lost,\n  json_extract(value, '$.mean_tokens') AS mean_tokens,\n  json_extract(value, '$.search_tokens') AS optimization_tokens,\n  CASE json_extract(value, '$.promoted') WHEN 1 THEN 'Yes' ELSE 'No' END AS changed,\n  json_extract(value, '$.success') AS success_rate,\n  json_extract(value, '$.harness_sha256') AS harness_sha256\nFROM json_each(json_extract(json(readfile('results/enum-smoke-audit.json')), '$.final_test'))\nORDER BY key;\n"
+        }
+      },
+      {
+        "id": "pilot_inventory",
+        "label": "Three completed exploratory pilots",
+        "path": "reports/coauthor-executive/update_followups.mjs",
+        "query": {
+          "engine": "SQLite 3 with JSON1 and CLI readfile",
+          "language": "SQL",
+          "description": "Presentation transformation of the preserved 20 September report datasets plus results/contract-smoke-audit.json and results/enum-smoke-audit.json. Different fixtures/seeds/protocols: descriptive chronology, never a causal ablation or pooled efficacy estimate.",
+          "executed_at": "2026-09-21T21:51:38.545Z",
+          "sql": "-- Descriptive inventory, not a pooled efficacy estimate or matched ablation.\nWITH original AS (\n  SELECT json(readfile('reports/coauthor-executive/original-smoke-audit.json')) AS doc\n), followups AS (\n  SELECT 2 AS ord, '22 Sep · contract-v2' AS pilot,\n    json(readfile('results/contract-smoke-audit.json')) AS doc,\n    'Unsupported classifier label' AS bottleneck\n  UNION ALL\n  SELECT 3, '22 Sep · finite-label',\n    json(readfile('results/enum-smoke-audit.json')),\n    'Masks, costs and ineffective edits'\n), inventory AS (\n  SELECT 1 AS \"order\", '20 Sep · original' AS pilot, '5 / 5 / 5' AS split,\n    'A C D E' AS arms, '0 / 3' AS valid, 0 AS directed_gate,\n    json_extract(doc, '$.accepted_mutations') AS promotions,\n    json_extract(doc, '$.test_successes_per_arm') || ' / ' ||\n      json_extract(doc, '$.test_tasks_per_arm') || ' each' AS final,\n    json_extract(doc, '$.completed_tokens') AS tokens,\n    json_extract(doc, '$.completed_calls') AS calls,\n    json_extract(doc, '$.episodes') AS episodes,\n    'Nested proposal schema' AS bottleneck FROM original\n  UNION ALL\n  SELECT ord, pilot, '5 / 5 / 10', 'A B C D E',\n    json_extract(doc, '$.distinct_evaluated_candidates') || ' / ' ||\n      json_extract(doc, '$.scheduled_slots'),\n    json_array_length(json_extract(doc, '$.directed_development_gate_entries')),\n    (SELECT sum(json_extract(value, '$.promoted')) FROM json_each(json_extract(doc, '$.final_test'))),\n    json_extract(doc, '$.final_test.A.solved') || ' / ' ||\n      json_extract(doc, '$.final_test.A.n') || ' each',\n    json_extract(doc, '$.completed_call_tokens'),\n    json_extract(doc, '$.completed_model_calls'),\n    json_extract(doc, '$.episodes'), bottleneck FROM followups\n)\nSELECT * FROM inventory ORDER BY \"order\";\n"
+        }
+      },
+      {
+        "id": "theory_draft",
+        "label": "Elementary retention analysis in working manuscript",
+        "path": "paper/sections/retention_theory.tex",
+        "query": {
+          "engine": "Reviewed immutable ROHO artifacts",
+          "language": "Python / JSON",
+          "description": "Elementary proofs and fixed-candidate probability illustrations, not new-theorem claims or pilot confidence intervals. Now integrated in the compiled working manuscript; main study remains unrun.",
+          "executed_at": "2026-09-21T22:48:09.153Z"
+        }
+      },
+      {
+        "id": "finite_progress",
+        "label": "Executed candidate-stage presentation query",
+        "path": "reports/coauthor-executive/latest_progress.sql",
+        "query": {
+          "engine": "SQLite 3 with JSON1 and CLI readfile",
+          "language": "SQL",
+          "description": "SQLite presentation query reads results/enum-smoke-audit.json, independently reconciled with results/roho-enum-smoke-results.zip. Not the original experimental computation. Distinctness is within arm/iteration, not globally or behaviorally.",
+          "executed_at": "2026-09-21T21:51:38.545Z",
+          "sql": "-- Presentation of an independently audited immutable pilot, not experiment generation.\nWITH audit AS (\n  SELECT json(readfile('results/enum-smoke-audit.json')) AS doc\n), stages AS (\n  SELECT 1 AS seq, 'Scheduled slots' AS stage,\n    json_extract(doc, '$.scheduled_slots') AS count,\n    json_extract(doc, '$.scheduled_slots') AS denominator,\n    'All slots recorded' AS meaning FROM audit\n  UNION ALL\n  SELECT 2, 'Valid candidate slots',\n    json_extract(doc, '$.distinct_evaluated_candidates'),\n    json_extract(doc, '$.scheduled_slots'),\n    'Distinct within each arm/iteration' FROM audit\n  UNION ALL\n  SELECT 3, 'Development gate entries',\n    json_array_length(json_extract(doc, '$.development_gate_entries')),\n    json_extract(doc, '$.scheduled_slots'),\n    'After common eligibility' FROM audit\n  UNION ALL\n  SELECT 4, 'Promoted edits',\n    (SELECT sum(json_extract(value, '$.promoted'))\n     FROM json_each(json_extract(doc, '$.final_test'))),\n    json_extract(doc, '$.scheduled_slots'),\n    'Final harness updates' FROM audit\n)\nSELECT stage, count, denominator, meaning FROM stages ORDER BY seq;\n",
+          "filters": [
+            "Completed finite-label pilot only; all 12 slots; no replacement or outcome filtering"
+          ],
+          "metric_definitions": [
+            {
+              "name": "Candidate slots",
+              "definition": "Counts of recorded scheduled slots, structurally valid distinct-within-arm candidates, entries to the actual development predicate, and promoted final harnesses."
+            }
+          ]
+        }
+      },
+      {
+        "id": "staged_results",
+        "label": "Staged pilot: archive, decisions and completed-call accounting",
+        "path": "results/staged-smoke-audit.json",
+        "query": {
+          "engine": "Reviewed immutable ROHO artifacts",
+          "language": "Python / JSON",
+          "description": "Recomputed from results/roho-staged-smoke-results.zip by scripts/audit_contract_smoke.py --profile staged. Archive SHA-256 7180e605f1fa75101a2aa126964f90eb9e50705ea06cd164aba984c084b197ab; source SHA-256 4fa65c7194c7ef65987ea6cca87c095b3d3a351b099f5be02c71026669cd3c87. All scheduled slots retained. 100 task episodes; neither independent tasks nor main-study evidence.",
+          "executed_at": "2026-09-21T22:48:09.153Z"
+        }
+      },
+      {
+        "id": "staged_mechanisms",
+        "label": "Staged pilot candidate edits and observed activation",
+        "path": "results/STAGED_SMOKE_FINDINGS.md",
+        "query": {
+          "engine": "Reviewed immutable ROHO artifacts",
+          "language": "Python / JSON",
+          "description": "Read with the frozen state.json decisions and episode activation_events in results/roho-staged-smoke-results.zip. Four evaluated candidates, two globally unique hashes; all rejected for training regression. Model explanations are not causal evidence.",
+          "executed_at": "2026-09-21T22:48:09.153Z"
+        }
+      },
+      {
+        "id": "four_pilot_evidence",
+        "label": "Four immutable pilots: independent reconstruction",
+        "path": "reports/coauthor-executive/update_staged.mjs",
+        "query": {
+          "engine": "Reviewed immutable ROHO artifacts",
+          "language": "Python / JSON",
+          "description": "This report calls paper.build_evidence.evidence(), which hash-checks all four archives, recomputes controller audits, independently reconstructs episode grades, and checks identical final-arm outcomes before collapsing each pilot. No archived model code is executed. Original: 30 episodes; contract: 90; finite-label: 120; staged: 100. Descriptive inventory, not pooled efficacy.",
+          "executed_at": "2026-09-21T22:48:09.153Z"
+        }
+      },
+      {
+        "id": "manuscript_status",
+        "label": "Working manuscript and clean-build receipt",
+        "path": "paper/generated/build_receipt.json",
+        "query": {
+          "engine": "Reviewed immutable ROHO artifacts",
+          "language": "Python / JSON",
+          "description": "Seven-page LaTeX working draft; clean Tectonic rebuild passed. Read with paper/STATUS.md and paper/QA_2026_09_22.md. Working source archive dist/roho-manuscript-working-source.zip; SHA-256 d1b7bb06e6dba87616b47c08c7a6d5788e41e2cf89e94ddee4f063746a2681f6. Buildability is not empirical completion, peer review, author approval or arXiv submission.",
+          "executed_at": "2026-09-21T22:48:09.153Z"
+        }
+      },
+      {
+        "id": "novelty_audit",
+        "label": "Bounded closest-mechanism and claim audit",
+        "path": "NOVELTY_AND_CLAIM_AUDIT.md",
+        "query": {
+          "engine": "Reviewed immutable ROHO artifacts",
+          "language": "Python / JSON",
+          "description": "Saved 22 September 2026 literature audit, including HarnessLens source reading at commit 369a5c8c7856902bed25024c293db61779b2c9f0. No reproduction or priority proof.",
+          "executed_at": "2026-09-21T22:48:09.153Z"
+        }
+      },
+      {
+        "id": "staged_progress",
+        "label": "Executed staged-pilot progression query",
+        "path": "reports/coauthor-executive/staged_progress.sql",
+        "query": {
+          "engine": "SQLite 3 with JSON1 and CLI readfile",
+          "language": "SQL",
+          "description": "Presentation-only SQLite transformation of results/staged-smoke-audit.json. The underlying audit was freshly recomputed from the pinned immutable staged archive and matched the saved results. All twelve slots retained.",
+          "executed_at": "2026-09-21T22:48:09.153Z",
+          "sql": "-- Presentation of the audited staged pilot, not experiment generation.\nWITH audit AS (\n  SELECT json(readfile('results/staged-smoke-audit.json')) AS doc\n), stages AS (\n  SELECT 1 AS seq, 'Scheduled slots' AS stage,\n    json_extract(doc, '$.scheduled_slots') AS count,\n    json_extract(doc, '$.scheduled_slots') AS denominator,\n    'All recorded, including eight abstentions' AS meaning FROM audit\n  UNION ALL\n  SELECT 2, 'Valid candidate slots',\n    json_extract(doc, '$.distinct_evaluated_candidates'),\n    json_extract(doc, '$.scheduled_slots'),\n    'Four arm-scoped candidates; two globally unique hashes' FROM audit\n  UNION ALL\n  SELECT 3, 'Development gate entries',\n    json_array_length(json_extract(doc, '$.development_gate_entries')),\n    json_extract(doc, '$.scheduled_slots'),\n    'Only after common eligibility; development rollouts still occurred' FROM audit\n  UNION ALL\n  SELECT 4, 'Promoted edits',\n    (SELECT sum(json_extract(value, '$.promoted'))\n     FROM json_each(json_extract(doc, '$.final_test'))),\n    json_extract(doc, '$.scheduled_slots'),\n    'Updates to the deployed final harness' FROM audit\n)\nSELECT stage, count, denominator, meaning FROM stages ORDER BY seq;\n"
+        }
+      },
+      {
+        "id": "four_pilot_table",
+        "label": "Four-pilot inventory presentation query",
+        "path": "paper/generated/evidence_manifest.json",
+        "query": {
+          "engine": "SQLite 3 with JSON1 and CLI readfile",
+          "language": "SQL",
+          "description": "Exact presentation transformation of hash-pinned archive evidence recomputed by paper.build_evidence.evidence() in this refresh. Source, episodes and final-arm equality are checked before each pilot is summarized.",
+          "executed_at": "2026-09-21T22:48:09.153Z",
+          "sql": "SELECT CAST(key AS INTEGER)+1 AS \"order\",\n CASE json_extract(value,'$.label') WHEN 'Original' THEN '20 Sep · original'\n WHEN 'Contract' THEN '22 Sep · contract-v2' WHEN 'Finite label' THEN '22 Sep · finite-label'\n ELSE '22 Sep · staged proposer' END AS pilot,\n CASE json_extract(value,'$.label') WHEN 'Original' THEN '5 / 5 / 5' ELSE '5 / 5 / 10' END AS split,\n json_extract(value,'$.valid') || ' / ' || json_extract(value,'$.slots') AS valid,\n json_extract(value,'$.directed_gate_entries') AS directed_gate,\n json_extract(value,'$.test_solved') || ' / ' || json_extract(value,'$.test_n') || ' each' AS final,\n json_extract(value,'$.completed_tokens') AS tokens\n FROM json_each(json_extract(json(readfile('paper/generated/evidence_manifest.json')),'$.pilots')) ORDER BY key;"
+        }
+      },
+      {
+        "id": "staged_arm_rows",
+        "label": "Staged final-arm presentation query",
+        "path": "results/staged-smoke-audit.json",
+        "query": {
+          "engine": "SQLite 3 with JSON1 and CLI readfile",
+          "language": "SQL",
+          "description": "Exact presentation transformation of final_test in the independently audited staged result archive; no rows dropped.",
+          "executed_at": "2026-09-21T22:48:09.153Z",
+          "sql": "-- Final outcomes from the independently reconciled staged archive.\nSELECT key AS arm,\n  CASE key WHEN 'A' THEN 'Fixed H0'\n    WHEN 'B' THEN 'Unguided · aggregate · budget 3'\n    WHEN 'C' THEN 'Directed · aggregate · budget 3'\n    WHEN 'D' THEN 'Directed · task retention · budget 3'\n    WHEN 'E' THEN 'Directed · task retention · budget 1' END AS configuration,\n  json_extract(value, '$.solved') || ' / ' || json_extract(value, '$.n') AS solved,\n  json_extract(value, '$.anchor_regression.lost') || ' / ' ||\n    json_extract(value, '$.anchor_regression.previously_solved') AS lost,\n  json_extract(value, '$.mean_tokens') AS mean_tokens,\n  json_extract(value, '$.search_tokens') AS optimization_tokens,\n  CASE json_extract(value, '$.promoted') WHEN 1 THEN 'Yes' ELSE 'No' END AS changed,\n  json_extract(value, '$.success') AS success_rate,\n  json_extract(value, '$.harness_sha256') AS harness_sha256\nFROM json_each(json_extract(json(readfile('results/staged-smoke-audit.json')), '$.final_test'))\nORDER BY key;\n"
+        }
+      },
+      {
+        "id": "staged_candidate_rows",
+        "label": "Staged candidate decision presentation query",
+        "path": "reports/coauthor-executive/staged_decisions.json",
+        "query": {
+          "engine": "SQLite 3 with JSON1 and CLI readfile",
+          "language": "SQL",
+          "description": "The JSON is a direct extraction of every state.json decision containing candidate_hash from the pinned staged ZIP. Query derives scores, losses and reasons. Read edit descriptions with results/STAGED_SMOKE_FINDINGS.md; that trace review distinguishes two actual configurations.",
+          "executed_at": "2026-09-21T22:48:09.153Z",
+          "sql": "SELECT json_extract(value,'$.arm') AS arm,\n CASE json_extract(value,'$.components[0]') WHEN 'tool_policy' THEN 'calculate_first + artifact_exists'\n ELSE 'Same task-specific replacement prompt' END AS edit,\n CAST(ROUND(json_extract(value,'$.train.success')*json_extract(value,'$.train.n')) AS INTEGER) || ' / ' || json_extract(value,'$.train.n') AS train,\n CAST(ROUND(json_extract(value,'$.dev.success')*json_extract(value,'$.dev.n')) AS INTEGER) || ' / ' || json_extract(value,'$.dev.n') AS dev,\n json_extract(value,'$.regression.lost') || ' / ' || json_extract(value,'$.regression.previously_solved') AS lost,\n CASE json_extract(value,'$.reason') WHEN 'training_regression' THEN 'Training regression' ELSE json_extract(value,'$.reason') END AS decision\n FROM json_each(json(readfile('reports/coauthor-executive/staged_decisions.json'))) ORDER BY arm;"
+        }
+      },
+      {
+        "id": "benchmark_readiness",
+        "label": "Candidate benchmark and independent-review requirements",
+        "path": "benchmark/REVIEW.md",
+        "query": {
+          "engine": "Reviewed local ROHO source and checks",
+          "language": "Python / JSON / Markdown",
+          "description": "Read with output/benchmark-review/CATALOGUE.md and manifest.json. Sixty candidate mechanisms, 360 public review fixtures, separately written but not independently authored reference algorithms. No protected main-test generation or model measurement.",
+          "executed_at": "2026-09-21T23:41:41.463Z"
+        }
+      },
+      {
+        "id": "evaluator_readiness",
+        "label": "Separate-process evaluator prototype and tested limitations",
+        "path": "EVALUATOR_BOUNDARY.md",
+        "query": {
+          "engine": "Reviewed local ROHO source and checks",
+          "language": "Python / JSON / Markdown",
+          "description": "Read with roho/evaluator_process.py and tests/test_evaluator_process.py. CPU scripted fixtures exercise confidentiality at the API boundary and worker deadlines. No malicious same-user security guarantee, GPU-path validation or complete proposer cost accounting.",
+          "executed_at": "2026-09-21T23:41:41.463Z"
+        }
+      },
+      {
+        "id": "analysis_readiness",
+        "label": "Frozen-identity analysis prototype and remaining integration",
+        "path": "ANALYSIS_READINESS.md",
+        "query": {
+          "engine": "Reviewed local ROHO source and checks",
+          "language": "Python / JSON / Markdown",
+          "description": "Read with roho/provenance.py, scripts/analyze_paired.py and tests/test_provenance.py. Exact manifest coverage, source identities and batch seals tested on synthetic records only; no empirical main-study intervals.",
+          "executed_at": "2026-09-21T23:41:41.463Z"
+        }
+      }
+    ],
+    "cards": [
+      {
+        "id": "test_success_card",
+        "description": "20 September pilot. Descriptive test success for every arm in the corrected run.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Test success — every arm",
+            "field": "test_success_rate",
+            "format": "percent"
+          }
+        ]
+      },
+      {
+        "id": "test_tasks_card",
+        "description": "20 September pilot. Untouched final-test cases evaluated per arm.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Final-test tasks per arm",
+            "field": "test_tasks",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "accepted_mutations_card",
+        "description": "20 September pilot. Proposed edits that survived validation and were deployed.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Accepted mutations",
+            "field": "accepted_mutations",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "distinct_harnesses_card",
+        "description": "20 September pilot. Unique final harness hashes across the four evaluated arms.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Distinct final harnesses",
+            "field": "distinct_final_harnesses",
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "id": "learned_search_card",
+        "description": "20 September pilot. Completed-call diagnosis and proposal tokens used by each learned arm.",
+        "dataset": "headline_metrics",
+        "sourceId": "evidence_snapshot",
+        "metrics": [
+          {
+            "label": "Search tokens per learned arm",
+            "field": "search_tokens_per_learned_arm",
+            "format": "number"
+          }
+        ]
+      }
+    ],
+    "charts": [
+      {
+        "id": "search_tokens_by_arm",
+        "title": "20 September · optimization search tokens by arm",
+        "subtitle": "Each learned arm used 918 completed-call tokens; no proposal passed structural validation.",
+        "showDescription": true,
+        "headerMarkdown": "Search cost was incurred even though the learned harnesses never diverged from the fixed baseline.",
+        "intent": "comparison",
+        "question": "How much diagnosis-and-proposal computation did each arm consume before final testing?",
+        "rationale": "A bar chart makes the zero-cost fixed arm and equal non-zero learned-arm costs immediately comparable without implying a time trend.",
+        "type": "bar",
+        "dataset": "arm_results",
+        "sourceId": "evidence_snapshot",
+        "encodings": {
+          "x": {
+            "field": "arm_code",
+            "type": "nominal",
+            "label": "Experimental arm"
+          },
+          "y": {
+            "field": "search_tokens",
+            "type": "quantitative",
+            "format": "number",
+            "label": "Completed-call search tokens"
+          },
+          "tooltip": [
+            {
+              "field": "arm_label",
+              "type": "text",
+              "label": "Arm"
+            },
+            {
+              "field": "search_tokens",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Search tokens"
+            },
+            {
+              "field": "accepted_mutations",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Accepted mutations"
+            },
+            {
+              "field": "test_success_rate",
+              "type": "quantitative",
+              "format": "percent",
+              "label": "Test success"
+            }
+          ]
+        },
+        "xAxisTitle": "Experimental arm",
+        "yAxisTitle": "Search tokens",
+        "valueFormat": "number",
+        "maxRows": 4,
+        "compatibleTypes": [
+          "bar",
+          "horizontalBar"
+        ]
+      },
+      {
+        "id": "latest_candidate_progress",
+        "title": "Candidate progression in the finite-label pilot",
+        "subtitle": "Twelve scheduled slots; six structurally valid edits; no development-gate entry or promotion.",
+        "showDescription": true,
+        "intent": "comparison",
+        "question": "Where did candidates stop before promotion?",
+        "rationale": "Zero-based stage bars show the actual finite candidate flow without implying causal improvement across pilots.",
+        "type": "bar",
+        "dataset": "latest_progress",
+        "sourceId": "finite_progress",
+        "encodings": {
+          "x": {
+            "field": "stage",
+            "type": "nominal",
+            "label": "Candidate stage"
+          },
+          "y": {
+            "field": "count",
+            "type": "quantitative",
+            "format": "number",
+            "label": "Candidate slots"
+          },
+          "tooltip": [
+            {
+              "field": "count",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Count"
+            },
+            {
+              "field": "denominator",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Scheduled"
+            },
+            {
+              "field": "meaning",
+              "type": "text",
+              "label": "Definition"
+            }
+          ]
+        },
+        "xAxisTitle": "Stage",
+        "yAxisTitle": "Candidate slots",
+        "valueFormat": "number",
+        "maxRows": 4,
+        "compatibleTypes": [
+          "bar",
+          "horizontalBar"
+        ]
+      },
+      {
+        "id": "staged_candidate_progress",
+        "title": "Candidate progression in the staged pilot",
+        "subtitle": "Twelve scheduled slots; four evaluated edits; no gate entry or promotion.",
+        "showDescription": true,
+        "intent": "comparison",
+        "question": "Where did candidates stop before promotion?",
+        "rationale": "Four zero-based stage counts show where the prespecified feasibility path stopped. Not a cross-pilot trend.",
+        "type": "bar",
+        "dataset": "staged_progress",
+        "sourceId": "staged_progress",
+        "encodings": {
+          "x": {
+            "field": "stage",
+            "type": "nominal",
+            "label": "Candidate stage"
+          },
+          "y": {
+            "field": "count",
+            "type": "quantitative",
+            "format": "number",
+            "label": "Candidate slots"
+          },
+          "tooltip": [
+            {
+              "field": "count",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Count"
+            },
+            {
+              "field": "denominator",
+              "type": "quantitative",
+              "format": "number",
+              "label": "Scheduled"
+            },
+            {
+              "field": "meaning",
+              "type": "text",
+              "label": "Definition"
+            }
+          ]
+        },
+        "xAxisTitle": "Stage",
+        "yAxisTitle": "Candidate slots",
+        "valueFormat": "number",
+        "maxRows": 4,
+        "compatibleTypes": [
+          "bar",
+          "horizontalBar"
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "id": "arm_outcomes_table",
+        "title": "20 September · Arm-level outcomes after the freeze",
+        "subtitle": "All arms evaluated the same unchanged harness; identical outcomes are therefore expected, not evidence of equivalent optimization methods.",
+        "showDescription": true,
+        "headerMarkdown": "The **harness changed** column is the critical validity check for interpreting the comparative results.",
+        "dataset": "arm_results",
+        "density": "compact",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "arm_code",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "arm_code",
+            "label": "Arm",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "arm_label",
+            "label": "Configuration",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "test_success_rate",
+            "label": "Test success",
+            "type": "percent",
+            "format": "percent",
+            "align": "right"
+          },
+          {
+            "field": "solved_display",
+            "label": "Solved",
+            "type": "text",
+            "align": "right"
+          },
+          {
+            "field": "lost_successes",
+            "label": "Lost baseline successes",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "mean_task_tokens",
+            "label": "Mean task tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "search_tokens",
+            "label": "Search tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "accepted_mutations",
+            "label": "Accepted edits",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "harness_changed",
+            "label": "Harness changed?",
+            "type": "text",
+            "align": "center"
+          }
+        ]
+      },
+      {
+        "id": "task_outcomes_table",
+        "title": "20 September · Baseline final-test outcomes by task family",
+        "subtitle": "Because all four arms shared one final harness hash, this five-row baseline view also represents C, D and E.",
+        "showDescription": true,
+        "dataset": "task_results",
+        "density": "comfortable",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "sequence",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "sequence",
+            "label": "#",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "family",
+            "label": "Task family",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "outcome",
+            "label": "Outcome",
+            "type": "text",
+            "align": "center"
+          },
+          {
+            "field": "termination_reason",
+            "label": "Termination",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "steps",
+            "label": "Steps",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "total_tokens",
+            "label": "Task tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "tool_errors",
+            "label": "Tool errors",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "diagnostic",
+            "label": "Observed failure or result",
+            "type": "text",
+            "align": "left"
+          }
+        ]
+      },
+      {
+        "id": "proposal_outcomes_table",
+        "title": "20 September · Why the three proposed mutations were rejected",
+        "subtitle": "The proposer emitted valid JSON but targeted a forbidden wrapper key instead of direct mutable component keys.",
+        "showDescription": true,
+        "dataset": "proposal_results",
+        "density": "comfortable",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "arm_code",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "arm_code",
+            "label": "Arm",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "diagnosis",
+            "label": "Recorded diagnosis",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "proposed_change",
+            "label": "Proposed payload",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "rejection_reason",
+            "label": "Controller decision",
+            "type": "text",
+            "align": "left"
+          }
+        ]
+      },
+      {
+        "id": "runtime_ledger_table",
+        "title": "20 September · Complete model-call ledger by execution scope",
+        "subtitle": "Token counts are input plus output tokens from completed model calls; seconds are recorded model-call time, not full notebook wall time.",
+        "showDescription": true,
+        "dataset": "runtime_ledger",
+        "density": "compact",
+        "sourceId": "evidence_snapshot",
+        "defaultSort": {
+          "field": "sequence",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "sequence",
+            "label": "#",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "scope",
+            "label": "Scope",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "purpose",
+            "label": "Purpose",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "calls",
+            "label": "Calls",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "input_tokens",
+            "label": "Input tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "output_tokens",
+            "label": "Output tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "total_tokens",
+            "label": "Total tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "model_call_seconds",
+            "label": "Model-call seconds",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "id": "pilot_inventory_table",
+        "title": "Completed pilot inventory",
+        "subtitle": "Separate exploratory runs; scores are not directly comparable across fixture seeds.",
+        "showDescription": true,
+        "dataset": "pilot_inventory",
+        "sourceId": "four_pilot_table",
+        "density": "spacious",
+        "defaultSort": {
+          "field": "order",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "order",
+            "label": "Sequence",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "pilot",
+            "label": "Pilot",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "split",
+            "label": "Train / dev / test",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "valid",
+            "label": "Valid slots",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "directed_gate",
+            "label": "Directed gate entries",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "final",
+            "label": "Final successes",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "tokens",
+            "label": "Completed-call tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "id": "latest_arm_table",
+        "title": "Finite-label pilot final-arm outcomes",
+        "subtitle": "Finite-label pilot, ten paired final tasks per arm; every final harness equals H0.",
+        "showDescription": true,
+        "dataset": "latest_arms",
+        "sourceId": "finite_results",
+        "density": "spacious",
+        "defaultSort": {
+          "field": "arm",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "arm",
+            "label": "Arm",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "configuration",
+            "label": "Configuration",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "solved",
+            "label": "Solved",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "lost",
+            "label": "Lost H0 successes",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "mean_tokens",
+            "label": "Mean task tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "optimization_tokens",
+            "label": "Optimization tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "id": "staged_arm_table",
+        "title": "Staged pilot final-arm outcomes",
+        "subtitle": "Ten paired final tasks per arm; all final harnesses equal H0.",
+        "showDescription": true,
+        "dataset": "staged_arms",
+        "sourceId": "staged_arm_rows",
+        "density": "spacious",
+        "defaultSort": {
+          "field": "arm",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "arm",
+            "label": "Arm",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "configuration",
+            "label": "Configuration",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "solved",
+            "label": "Solved",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "lost",
+            "label": "Lost H0 successes",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "mean_tokens",
+            "label": "Mean task tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          },
+          {
+            "field": "optimization_tokens",
+            "label": "Optimization tokens",
+            "type": "number",
+            "format": "number",
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "id": "staged_candidate_table",
+        "title": "Evaluated staged candidates",
+        "subtitle": "H0 solved 3/5 training and 3/5 development tasks; only slot 2 in each learned arm produced a candidate.",
+        "showDescription": true,
+        "dataset": "staged_candidates",
+        "sourceId": "staged_candidate_rows",
+        "density": "spacious",
+        "defaultSort": {
+          "field": "arm",
+          "direction": "asc"
+        },
+        "columns": [
+          {
+            "field": "arm",
+            "label": "Arm",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "edit",
+            "label": "Observed edit",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "train",
+            "label": "Training",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "dev",
+            "label": "Development",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "lost",
+            "label": "Lost dev successes",
+            "type": "text",
+            "align": "left"
+          },
+          {
+            "field": "decision",
+            "label": "Decision",
+            "type": "text",
+            "align": "left"
+          }
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# ROHO research briefing\n\n**CO-AUTHOR EDITION · RESULTS / METHODS / RESEARCH DECISIONS**\n\nSaksham Mishra & Amir Hossein Kazemkhani · University of Birmingham\n\n**22 September 2026 · Four completed pilots + latest software-readiness checkpoint**\n\nPrivate local handoff · Standalone HTML · Working research, not a submitted paper."
+      },
+      {
+        "id": "technical_summary",
+        "type": "markdown",
+        "body": "## Executive research summary\n\n> **We have an auditable experimental pipeline—not yet evidence that ROHO improves agents.** All four completed exploratory pilots retained the starting harness. The main gate comparison remains unexercised.\n\n- **Latest measured result:** 12 scheduled candidate slots produced eight abstentions and four evaluated edits, comprising two globally unique harnesses. Every evaluated edit reduced training success; none reached the development acceptance predicate or was promoted. All five final arms retained H0 and solved **6/10** final tasks.\n- **What changed:** the latest edits genuinely altered model inputs or execution. However, the directed edit replaced a general instruction with one task-specific directive. This moves the diagnostic question from output formatting toward useful proposal generation; it does not isolate a causal explanation.\n- **Evidence quality:** all four archives pass independent code-based checks, including grade reconstruction across **340 recorded episodes**. Episodes repeat tasks across arms and candidates; they are not 340 independent benchmark problems. The checks are not external peer review.\n- **Since the GPU pilots:** 113 local software tests now pass; a candidate grouped benchmark, separate-process development evaluator and frozen-identity analysis checks exist. These are research infrastructure, not new empirical results or an independently reviewed benchmark.\n- **Writing status:** a **seven-page LaTeX working manuscript** exists, compiles and cleanly rebuilds. It explicitly reports the failed feasibility pilots. The main study, independent benchmark review, final author approval and arXiv submission remain outstanding.\n- **Recommended decision:** do not scale or claim superiority yet. Agree the narrow research contribution, independently review benchmark validity, and test a prospectively frozen proposal design that can actually reach the gate comparison.\n\n**Fast read:** summary → latest evidence → co-author decisions. **Full review:** continue through preserved pilot history, executed methods, theory, literature overlap, product alignment and reproducibility."
+      },
+      {
+        "id": "definitions",
+        "type": "markdown",
+        "body": "## How to read the evidence\n\n- **Unit of evidence:** a synthetic task instance under a particular frozen run. Repeated arms are paired evaluations of the same tasks, not new independent research problems. The first pilot has five final-test tasks; each follow-up has ten. All use the same five template families.\n- **Task success:** externally graded successes / attempted tasks. A score from one fixture seed is not a before/after improvement over a different seed.\n- **Anchor regression:** previously H0-solved tasks now failed / H0-solved tasks. Zero losses with an unchanged harness cannot establish mutation safety; a zero denominator is undefined.\n- **Task tokens:** input plus output tokens across all completed model calls in an episode, including failed tasks. **Optimization tokens** include diagnosis, proposals and candidate rollouts; common H0 baseline and final testing are listed separately.\n- **Structurally valid candidate:** an admissible edit, distinct within its arm/iteration. This does not imply a globally unique or behaviorally different policy.\n- **Development-gate entry:** a candidate clears common training/resource eligibility and reaches the arm-specific acceptance predicate. The current runtime evaluates development tasks before that decision, so zero gate entries does not mean zero development rollouts.\n- **Evidence levels:** measured GPU outcomes, software-tested implementation, analytical implications and prospective proposals remain separate."
+      },
+      {
+        "id": "staged_result",
+        "type": "markdown",
+        "body": "## Latest result — effective edits still failed feasibility\n\nThe staged-proposer pilot used the same pinned Qwen2.5-1.5B / float32 / T4 setup, fresh fixtures, one optimization iteration and three slots per learned arm. A finite plan chooses legal changes; separate model calls draft any replacement prompt and explain the proposal. Abstention remains allowed.\n\nThe prespecified screen required at least six valid arm-scoped candidates, a solved H0 development task and at least one directed candidate reaching the development predicate. It produced only **four valid candidates**, while H0 solved **3/5** development cases. **No candidate reached the predicate. The screen failed.**\n\nRead the bars as candidate-slot counts: eight slots abstained, four were evaluated, and all four failed common training eligibility. Zero gate entries does not mean no development evaluations took place. No slot was replaced and no output was hand-repaired.",
+        "sourceId": "staged_results"
+      },
+      {
+        "id": "staged_progress_chart",
+        "type": "chart",
+        "chartId": "staged_candidate_progress"
+      },
+      {
+        "id": "staged_diagnosis",
+        "type": "markdown",
+        "body": "## The observed repair narrowed the task instead of generalizing\n\nThe C/D/E replacement prompt was identical: **“Write the sum of values from numbers.json into total.txt.”** It appeared verbatim in every corresponding candidate episode. This is a directive for one task family, not a general argument-validation repair.\n\nB changed tool ordering and added an artifact-existence check. Its ordering changed in all ten candidate train/development episodes; the artifact check ran once. Its generated explanation claimed to create a tool, but the actual change did not. Treat generated rationales as hypotheses, not verified mechanisms.\n\nThe table compares each evaluated candidate with H0's 3/5 training and 3/5 development successes. All lost training capability, so the controller rejected them before the arm-specific gate. B bundles two changes; this is not an isolated test of either component.",
+        "sourceId": "staged_mechanisms"
+      },
+      {
+        "id": "staged_candidate_table_block",
+        "type": "table",
+        "tableId": "staged_candidate_table"
+      },
+      {
+        "id": "staged_arms_interpretation",
+        "type": "markdown",
+        "body": "## Final ties show baseline retention—not safe improvement\n\nA is fixed H0. B is unguided search with an aggregate gate. C adds failure diagnosis and a component mask. D changes C's gate to task-level retention. E limits D to one changed component instead of three.\n\nAll five final arms solved **6/10** tasks with **599.1 mean task tokens**. Each retained H0, with zero losses among six H0-solved cases. This cannot establish optimization effectiveness, method equivalence or regression-safe mutation. The table retains search costs even when the search produced no accepted update.",
+        "sourceId": "staged_results"
+      },
+      {
+        "id": "staged_arm_table_block",
+        "type": "table",
+        "tableId": "staged_arm_table"
+      },
+      {
+        "id": "staged_costs",
+        "type": "markdown",
+        "body": "## Search was metered even when it produced no accepted update\n\nThe latest archive records **100 task episodes**, **271 completed model calls**, **69,185 input-plus-output tokens** and **261.3 generation seconds**. The shared train/development baseline used 6,017 tokens; final testing used 5,991 per arm. B's search used 5,256 tokens and C/D/E each used 9,319.\n\nProposal work included 12 plan calls, three prompt calls and four explanation calls. A separate preflight used one call, 41 tokens and about 1.24 seconds. All eight abstentions remain charged. These figures exclude model loading, setup, idle allocation and any interrupted in-flight work; they are not end-to-end latency or monetary cost.",
+        "sourceId": "staged_results"
+      },
+      {
+        "id": "finite_historical_boundary",
+        "type": "markdown",
+        "body": "## Previous follow-up — the finite-label pilot\n\nThe next stage chart and arm table preserve the preceding pilot unchanged. They explain why the staged representation was investigated. Their scores and costs must not be read as a controlled before/after comparison."
+      },
+      {
+        "id": "latest_results",
+        "type": "markdown",
+        "body": "## Finite-label evidence — the gate comparison remains untested\n\nThe finite-label follow-up completed on the same pinned Qwen 1.5B / float32 / T4 setup, with fresh fixtures and one optimization iteration. All nine directed classifications returned the permitted **tool_argument** label. Six candidate slots were structurally valid, but none cleared common training/resource eligibility. **The prespecified feasibility screen failed.**\n\nRead the stage bars as slot counts, not six different effective policies: candidate identity is scoped to an arm/iteration. The three valid directed edits were the same **read_first** tool policy, which is equivalent to the default ordering in this runtime. All five final harnesses remained H0.",
+        "sourceId": "finite_results"
+      },
+      {
+        "id": "latest_progress_chart",
+        "type": "chart",
+        "chartId": "latest_candidate_progress"
+      },
+      {
+        "id": "latest_gate_detail",
+        "type": "markdown",
+        "body": "## Why the finite-label candidates stopped\n\n- **Four slots:** failure-directed mask violations.\n- **Two slots:** empty-diff/component-budget validation rejections.\n- **Two slots:** training success regressed.\n- **One slot:** the unchanged cost cap was exceeded.\n- **Three slots:** no qualifying training improvement; these were the behaviorally redundant directed edits.\n\nThe feasibility screen required at least six valid slots, a solved H0 development case, and at least one directed candidate reaching the development predicate. Only the first two conditions passed. No invalid slot was replaced, no model output was hand-repaired, and promotion was not forced. Repeated greedy classifications of the same evidence are not nine independent reliability trials.",
+        "sourceId": "finite_results"
+      },
+      {
+        "id": "latest_arm_interpretation",
+        "type": "markdown",
+        "body": "## Equal final scores reflect one unchanged harness\n\nA is fixed H0. B uses unguided edits with an aggregate development gate. C adds failure classification and an edit mask. D replaces aggregate acceptance with task-level retention; E reduces D's component budget from three to one. This is bounded configuration search, not arbitrary source-code rewriting.\n\nEvery finite-label arm solved **4/10** tasks with **698.2** mean task tokens and zero losses among four H0 successes. The table shows the extra optimization computation even though no harness was updated. These paired rows do not establish equivalence between optimization methods.",
+        "sourceId": "finite_results"
+      },
+      {
+        "id": "latest_arm_table_block",
+        "type": "table",
+        "tableId": "latest_arm_table"
+      },
+      {
+        "id": "latest_accounting",
+        "type": "markdown",
+        "body": "## Completed-call accounting is reconciled, not total deployment cost\n\nThe finite-label run contains **120 episodes**, **336 completed calls**, **87,641 input-plus-output tokens** and **334.0 recorded generation seconds**. The common train/dev baseline cost 5,502 tokens; final testing cost 6,982 per arm. The arm table separately includes diagnosis, proposals and candidate rollouts.\n\nA separate one-call generation preflight used 41 tokens. Setup, loading, idle GPU allocation and any interrupted in-flight work are not model-call time. Token counts are not a monetary, energy or service-latency estimate.",
+        "sourceId": "finite_results"
+      },
+      {
+        "id": "pilot_chronology",
+        "type": "markdown",
+        "body": "## Four pilots expose different engineering bottlenecks\n\nThe inventory retains every completed pilot, including the failed feasibility screens. All final arms retained H0. The original tested proposal plumbing; the follow-ups exposed classifier-contract failures, behaviorally redundant edits, and then effective but harmful edits. **Do not read the test scores as a learning curve:** fixtures, seeds and controller versions differ. No pooled efficacy estimate or isolated before/after effect is justified.",
+        "sourceId": "four_pilot_evidence"
+      },
+      {
+        "id": "pilot_inventory_table_block",
+        "type": "table",
+        "tableId": "pilot_inventory_table"
+      },
+      {
+        "id": "contract_followup",
+        "type": "markdown",
+        "body": "## Contract-v2 — useful training edits failed other constraints\n\nThe preceding follow-up produced three valid unguided candidates. Two solved 4/5 training tasks versus H0’s 2/5, but their mean train-plus-development token use of 821.2 and 678.2 exceeded the unchanged 659.78 cap. The third retained 2/5 training success but lost two of three parent-solved development tasks and failed the aggregate gate.\n\nAll nine directed classifications instead returned the unsupported raw label **tool_error**; no directed proposer was called. No candidate was promoted. All final arms solved 6/10 tasks with 599.6 mean tokens. This was the reason for the separately frozen finite-label follow-up—not evidence for relaxing the gates.",
+        "sourceId": "contract_results"
+      },
+      {
+        "id": "historical_boundary",
+        "type": "markdown",
+        "body": "## Historical record — the 20 September pilot\n\nThe following five metrics, chart and four tables preserve the original corrected float32 pilot. **They are historical, not the latest results.** Keeping them makes the failure sequence inspectable; the latest results are above."
+      },
+      {
+        "id": "headline_metrics",
+        "type": "metric-strip",
+        "cardIds": [
+          "test_success_card",
+          "test_tasks_card",
+          "accepted_mutations_card",
+          "distinct_harnesses_card",
+          "learned_search_card"
+        ]
+      },
+      {
+        "id": "research_question",
+        "type": "markdown",
+        "sourceId": "prospective_protocol",
+        "body": "## What this experiment was intended to test\n\nThe prospective primary question is whether **task-level retention gates** reduce unseen-task regression relative to **aggregate non-decrease gates**, under matched search-resource ceilings, without materially sacrificing success or increasing task-time token use. The intended primary contrast is D versus C. Secondary contrasts examine failure-directed proposal generation and one- versus three-component mutation budgets.\n\nThis smoke run was deliberately smaller: one frozen local model, one optimization iteration, one candidate slot per learned arm, and five train, five development and five test tasks. It was a plumbing and feasibility study—not a powered test of the ROHO hypothesis.\n\n**Working paper title:** ROHO: Task-Level Regression Constraints for Budgeted Agent-Harness Optimization. “Regression-safe” describes the intended acceptance mechanism, not a demonstrated distribution-wide guarantee."
+      },
+      {
+        "id": "search_cost_finding",
+        "type": "markdown",
+        "body": "## 20 September · Finding 1 — search cost occurred without a valid search step\n\nArms C, D and E each consumed **918 completed-call tokens** for failure diagnosis and proposal generation. Arm A consumed none. Because all three candidate slots failed structural validation, none triggered train/development rollout, gate comparison or promotion. The bottleneck in that pilot is therefore **proposal-contract reliability**, not regression-gate behavior.",
+        "sourceId": "evidence_snapshot"
+      },
+      {
+        "id": "search_chart",
+        "type": "chart",
+        "chartId": "search_tokens_by_arm"
+      },
+      {
+        "id": "arm_findings",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## 20 September · Finding 2 — identical final scores do not establish method equivalence\n\nA, C, D and E each solved three of five final-test cases with mean task-time token use of 602.6. All four final harnesses share SHA-256 `be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82`. The learned-arm rows are repeated executions of the baseline configuration, so the observed tie cannot support claims about failure direction, task-level retention gates or edit budgets."
+      },
+      {
+        "id": "arm_table",
+        "type": "table",
+        "tableId": "arm_outcomes_table"
+      },
+      {
+        "id": "failure_analysis",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## 20 September · Failure analysis — the candidate contract was not satisfied\n\nC, D and E each recorded the normalized diagnosis `unknown` and proposed the same nested `changes.agent_harness.new_value.memory_policy` structure. The controller requires direct component-to-value edits; it rejected every proposal as **`invalid_proposal: Empty changes or forbidden component`**.\n\n**Important audit distinction:** the old archive did not separately retain the raw classifier response, so `unknown` cannot distinguish a genuine abstention from an invalid label or parse failure. We can verify the recorded diagnosis and proposal rejection, not reconstruct the classifier's intent.\n\nThe observed rejection is correct fail-closed behavior for these payloads. It is not an exhaustive security test, evidence of gate effectiveness, or evidence that the model cannot improve under a different frozen setup."
+      },
+      {
+        "id": "proposal_table",
+        "type": "table",
+        "tableId": "proposal_outcomes_table"
+      },
+      {
+        "id": "task_analysis",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## 20 September · Task-level diagnostic\n\nThe unchanged baseline succeeded on structured retrieval, arithmetic calculation and table aggregation. It failed the filesystem task by reading the correct source but writing the unrelated arithmetic result `10` instead of the uppercase text. It failed the multi-tool task after emitting two JSON tool calls in one response; the parser reported `Extra data`. These two failures are plausible optimization targets, but this run did not produce valid targeted edits."
+      },
+      {
+        "id": "task_table",
+        "type": "table",
+        "tableId": "task_outcomes_table"
+      },
+      {
+        "id": "experimental_design",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## 20 September · Executed design and controls\n\n- **Stage:** `exploratory_pilot`; synthetic shared-template tasks; one seed.\n- **Data:** 5 train, 5 development and 5 final-test cases across filesystem, structured retrieval, calculation, table and multi-tool families.\n- **Arms:** A fixed; C failure-directed with aggregate gate and three-component budget; D failure-directed with task-level retention gate and three-component budget; E as D with a one-component budget. B and F were not run.\n- **Search:** 1 iteration × 1 candidate slot for each learned arm; maximum 6 task steps; 192 new tokens per model call; two history pairs; 120-second task limit; 250,000-token search ceiling per arm.\n- **Isolation:** training failures were available to the optimizer; final-test data opened only after the freeze. The opened test cases must not be reused for tuning.\n- **Baseline:** train success 3/5 with 601.0 mean tokens; development success 3/5 with 603.8 mean tokens.\n- **Executed work:** 30 task episodes and 84 completed model calls totaling 20,830 tokens and 80.4 recorded model-call seconds."
+      },
+      {
+        "id": "runtime_table",
+        "type": "table",
+        "tableId": "runtime_ledger_table"
+      },
+      {
+        "id": "model_environment",
+        "type": "markdown",
+        "sourceId": "corrected_artifact",
+        "body": "## 20 September · Model and runtime\n\n- **Model:** `Qwen/Qwen2.5-1.5B-Instruct`\n- **Resolved revision:** `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`\n- **Backend:** local Hugging Face inference\n- **Accelerator:** free Kaggle Tesla T4 on `cuda:0`\n- **Precision:** float32\n- **Context ceiling:** 8,192 tokens\n- **Software:** Torch `2.10.0+cu128`; Transformers `4.57.6`\n- **Run seed / dataset seed:** `20260919` / `91703`"
+      },
+      {
+        "id": "precision_incident",
+        "type": "markdown",
+        "sourceId": "research_log",
+        "body": "## 20 September · Excluded precision incident and corrective action\n\nThe first T4 attempt used float16 and produced non-finite sampling probabilities. A temporary sanitizer prevented the CUDA exception but exposed uniformly corrupted exclamation-mark generations, confirming numerical failure rather than meaningful model behavior. That attempt was excluded. The adapter was changed to float32, and a sane-generation preflight was added before a run may open. The corrected artifact summarized here was then executed afresh."
+      },
+      {
+        "id": "limitations",
+        "type": "markdown",
+        "body": "## Limitations — no efficacy, safety or domain claim yet\n\n1. **Tiny, shared-template pilots.** Five or ten final tasks per run, one search seed per design, no independent structural-group generalization test and no empirical inferential intervals.\n2. **No promoted edits.** The intended C–D gate comparison never operated on a directed candidate that cleared common eligibility. This is not a negative result about gate superiority.\n3. **Behavioral equivalence.** A configuration hash can change without changing the model input or execution policy. The finite-label read_first option was an observed example. The later effective-v2 vocabulary removed it, and staged traces confirm activation of the evaluated edits; removal of one alias does not prove all remaining choices are behaviorally distinct.\n4. **Diagnosis is not causation.** Closed-set decoding guarantees permitted output strings, not correct failure attribution or useful repair selection.\n5. **Accounting is bounded.** Completed-call tokens and generation time are recorded; full latency, energy and interrupted-call accounting remain incomplete. The completed pilots used a cooperative, not preemptive, timeout; later CPU process-deadline tests do not validate a hung GPU kernel.\n6. **No across-run causal inference.** Changed prompts, constraints, fixtures and seeds prevent interpreting the successive pilots as an isolated ablation.\n7. **No demonstrated transfer or business utility.** One small model, generic synthetic tool tasks, no company repository deployment and no medical dataset. The excluded corrupt float16 attempt is not a competing result.\n8. **Research readiness differs from software readiness.** Passing tests establishes checked code behavior, not evaluator validity, sufficient statistical power or publication novelty."
+      },
+      {
+        "id": "implementation_update",
+        "type": "markdown",
+        "body": "## Implementation status — execution and software validation are different\n\nThe staged GPU run used a frozen source with **64 software tests**. The current local suite passes **113**. Later benchmark, evaluator-process and provenance checks did not run inside that experiment and must not be counted as improved model performance.\n\nAll four result archives were checked again for this briefing. Grade reconstruction agrees across **340 recorded episodes**, and every final harness still equals H0. Historical scores, raw model proposals and rejected slots are unchanged.\n\nThe new software reduces specific integrity risks, but the main study is not yet executable under a fully reviewed and integrated protocol. The next three sections distinguish implemented checks from what remains unverified.",
+        "sourceId": "current_audit"
+      },
+      {
+        "id": "benchmark_readiness",
+        "type": "markdown",
+        "sourceId": "benchmark_readiness",
+        "body": "## Benchmark review — 60 candidate mechanisms, not 60 proven independent groups\n\nThe draft now includes **60 candidate mechanisms**, 12 in each of five task families, with **360 public review fixtures**. Explicit task contracts, separately written reference algorithms, known-answer cases and negative grading checks exist. These are software fixtures, not language-model results or protected final-test observations.\n\nAn early audit found **11 groups with constant answers** across six apparently varied fixtures. The recipes were corrected and answer-variation checks added before any main model run. This removes one shortcut; it does not prove task difficulty or independence.\n\n**Saksham's review task:** examine task correctness, oracle correctness, realistic difficulty and shared solution structures. Joins, traversals, overlays, filtering and aggregation recur across labels. Merge or jointly split overlapping groups; do not preserve a target count by renaming variants. The reference solver was written separately by the same assistant, not by an independent researcher.\n\nThe review packet is identified in the section's source details. A future domain study still needs an actual business acceptance set. No patient data, clinical outcomes, trading performance or company-repository results are represented here."
+      },
+      {
+        "id": "evaluator_readiness",
+        "type": "markdown",
+        "sourceId": "evaluator_readiness",
+        "body": "## Evaluator boundary — less accidental leakage, not a security certification\n\nA spawned evaluator process now owns development prompts, reference answers and full traces. The optimizer-facing interface returns bounded training evidence, resource summaries and gate decisions; it offers no development-trace dump or final-test endpoint. Private canary tests verify the intended interface behavior.\n\nParent-side deadlines terminate the owned worker in CPU fixture tests. A timeout is recorded as an interruption with unknown in-flight cost, not as a completed failure or a free retry. The original pilots retain their original cooperative timeout semantics.\n\n**Limits:** this is not a sandbox against another process running as the same operating-system user. Gate feedback and timing still leak information. The pinned-model GPU path, full controller integration, protected test custody and shared proposer/evaluator budget remain unverified or unfinished. A passing scripted test double is not a successful local-model experiment."
+      },
+      {
+        "id": "analysis_readiness",
+        "type": "markdown",
+        "sourceId": "analysis_readiness",
+        "body": "## Analysis integrity — freeze the expected experiment, not just the supplied rows\n\nThe analysis prototype now requires an expected pre-test manifest and retained digest, plus a post-collection batch seal. It checks exact task × arm × search-seed × attempt coverage. A task removed from every arm no longer escapes an ordinary pairing check. Changed model, evaluator, harness, task identities or sealed outcomes are rejected.\n\nBootstrap settings and practical margins are read from the frozen manifest. Undefined regression denominators remain undefined; synthetic fixtures are labeled as non-empirical. The prospective analysis retains paired observations and resamples structural groups within task families.\n\n**Limits:** matching hashes prove consistency, not authenticity, independent review or that a freeze happened before test inspection. The real collection writer, independently retained trust anchor, reviewed groups, precision analysis and repeat design still need integration. **No main-study confidence interval, p-value or primary-hypothesis result exists.**"
+      },
+      {
+        "id": "method_logic",
+        "type": "markdown",
+        "body": "## What ROHO can test — and what its gates cannot guarantee\n\nThe frozen model acts through six editable policies: **system prompt, tool selection, context, verification, recovery and task-local memory**. An immutable controller validates bounded JSON edits; the optimizer does not rewrite the evaluator or execute arbitrary Python. This pilot is configuration search, not unrestricted recursive source-code evolution.\n\nLet **G** be newly solved cases and **L** previously solved cases that now fail. Net success changes by **(G − L) / n**. Aggregate improvement can therefore conceal individual losses. A task-level gate requires no observed losses on the paired development cases; it still cannot establish safety outside those cases.\n\nCommon candidate eligibility combines non-decreasing training success, a strict training improvement or at least 5% training-token saving, and train/development mean tokens no more than 110% of H0. Aggregate arms then require non-decreasing development success; task-gated arms require zero lost development successes. The full planned study reports the separate outcome vector rather than tuning a weighted score after results.\n\nThe main contrast is **D versus C** (gate type), followed by **C versus B** (diagnosis plus mask), and **E versus D** (one versus three components). A nominal six-component arm is currently uninformative because single-diagnosis masks expose at most three components; it should remain excluded until a distinct search space is implemented.",
+        "sourceId": "prospective_protocol"
+      },
+      {
+        "id": "theory_boundary",
+        "type": "markdown",
+        "body": "## Theory — finite-set retention is not population safety\n\nLet G be newly solved cases and L previously solved cases that now fail. **Δ success = (G − L) / n.** Aggregate gains can therefore conceal regressions. With deterministic outcomes and a fixed development set, accepting only updates that retain every parent-solved case gives a nested sequence of solved sets on that set. It says nothing by itself about unobserved tasks.\n\nFor one fixed candidate audited on n independent representative parent-solved cases, zero observed losses yields a one-sided 95% binomial upper bound **1 − 0.05^(1/n)** on the loss probability. At n = 60 this is about **4.87%**, not zero. At least 299 such independent cases are needed to put this bound below 1%. These are mathematical illustrations, not confidence intervals for our pilots.\n\nRepeated adaptive reuse of the gate violates the independent fixed-candidate premise. A finite-class correction requires a class fixed independently of those outcomes; substituting the number of adaptively visited candidates is not valid. Small edit budgets also do not imply small behavioral risk.\n\nThe elementary proof module is now integrated into the compiled working manuscript. It remains explanatory theory, not a new-theorem claim or empirical evidence.",
+        "sourceId": "theory_draft"
+      },
+      {
+        "id": "literature_position",
+        "type": "markdown",
+        "body": "## Related work — the novelty case needs to be narrowed\n\nThe following positioning reflects the saved primary-source audit; it is bounded, not exhaustive. It is not a claim that these systems were reproduced.\n\n- **Self-Harness** already mines failures, proposes minimal edits and validates through regression testing. [Zhang et al., v3](https://arxiv.org/abs/2606.09498v3).\n- **HarnessFix** grounds diagnosis in traces, scopes repairs and uses regression-aware validation. [Chen et al., v2](https://arxiv.org/abs/2606.06324v2).\n- **HarnessBank** combines a candidate bank, harness search and gated screening. [Luo et al., v2](https://arxiv.org/abs/2607.13683v2).\n- **Rethinking the Evaluation of Harness Evolution** challenges superiority over task-time scaling and transfer in its tested setting. A separate earlier audit inspected v2 methods and one pinned code configuration, not a full reproduction. [Wang et al., v2](https://arxiv.org/abs/2607.12227v2).\n- **HarnessLens**, surfaced in this refresh, selects behavior-relevant verification tasks and tests an aggregate-metric-only gate ablation. Its method includes paired rollouts and confirmation batches; its budget units do not normalize tokens, latency or monetary cost. [Xu et al., Sections 4.3, 6.1 and Limitations](https://arxiv.org/html/2608.27311).\n\n**Our inference:** an inexpensive, deterministic task-retention gate for small local models could be a useful controlled study, but a broad “regression-aware, budgeted harness optimization” novelty claim is not defensible from this audit. Compare exact mechanisms and assumptions with HarnessLens before claiming a gap; merely using a smaller model is not sufficient novelty. If claiming overall compute efficiency, include a fair task-time scaling baseline—not only fixed H0.\n\n**Closest implementation distinction:** the saved HarnessLens source audit found analyzer-attributed preservation/recovery checks, rejection on attributed regression and a separate confirmation path. ROHO's gate instead checks raw paired binary task losses from its immutable evaluator. That is an inspectable mechanism difference, not automatically a novel contribution. A carefully scoped replication or extension is a defensible framing.",
+        "sourceId": "novelty_audit"
+      },
+      {
+        "id": "main_study",
+        "type": "markdown",
+        "body": "## Main-study readiness — the protocol is ahead of the evidence\n\nThe prospective design specifies **300 tasks** split **120/60/120**, **60 intended structurally distinct template groups, requiring independent review**, five optimization rounds, three candidate slots and three search seeds. These are design targets, not completed work. At its full six-arm specification it can require **43,200 task episodes before repeats**, so it cannot be described as a small free-GPU test.\n\nBefore execution: independently review the implemented candidate benchmark and its possible group overlaps; integrate the separate-process evaluator and manifest-bound collector; measure repeated H0 stability and realistic throughput; coordinate proposer/evaluator budgets and interrupted-call accounting; then finish precision checks and the analysis freeze. The pilot data still share templates across splits. The new CPU-tested process deadline does not retroactively change the pilots or establish GPU recovery behavior.\n\nThe proposed primary endpoint is the paired D−C difference in final anchor regression. The draft joint hypothesis also requires no more than a five-percentage-point success loss and a token ratio below 1.10. These are proposed practical margins, not validated industry thresholds. Planned uncertainty resamples structural task groups within families while retaining arm pairing, with seed-specific reporting. Prospective precision checks may require revising the design **before** final-test collection.\n\n**Submission state:** a compiled working LaTeX manuscript and a cleanly rebuilt working source package exist. They are not submission-ready: main-study evidence, independent review, final author approval and a submission receipt are absent. A paper may report a negative result, but it must measure its claimed comparison rather than rename a plumbing check as efficacy."
+      },
+      {
+        "id": "manuscript_progress",
+        "type": "markdown",
+        "body": "## Manuscript status — a working paper exists, not a completed study\n\nThe **seven-page, two-column LaTeX working draft** contains introduction, related work, method, elementary retention analysis, all four pilot results, the prospective main study, limitations and reproducibility details. Both authors and the University of Birmingham affiliation are included as supplied.\n\nThe draft compiled, all pages were visually inspected, and the source package rebuilt in a clean temporary directory. A hash-pinned evidence generator derives its results table from the archived runs. These are document-integrity checks—not peer review, main-study completion or arXiv acceptance.\n\nEvery page is marked **“ROHO working draft — not for submission.”** Co-author review should settle the contribution and experimental design before the abstract makes efficacy claims. No consent, endorsement, author approval or submission is inferred from the existence of the draft.",
+        "sourceId": "manuscript_status"
+      },
+      {
+        "id": "product_alignment",
+        "type": "markdown",
+        "body": "## Keep benchmarks connected to the evolving product\n\n**Proposed governance, not an implemented or measured ROHO result.** Separate what must remain true from what research is allowed to change.\n\n1. **Stable intent:** record the user, decision, intended outcome and unacceptable failure. Express these as concrete acceptance scenarios and measurable guardrails.\n2. **Exploration set:** use changing examples to investigate new capabilities. Improvements here are development evidence, never an unbiased final score.\n3. **Protected checks:** preserve regression cases for existing promises, independent acceptance tests for the next release, and challenge cases that test assumptions rather than reward the current implementation.\n4. **Versioned pivots:** when research changes the intended product, record why; have a reviewer approve the new intent and benchmark version. Freeze a new untouched evaluation before tuning. Report old and new scope separately rather than silently moving the goalposts.\n5. **Release authority:** let the agent propose code and evidence. Keep permission, risk and release decisions outside the mutable harness; changes in domain risk require human review.\n\nFor a medical workflow, a hypothetical starting acceptance scenario could concern faithful extraction of supplied record fields and correct abstention when a field is absent—not autonomous diagnosis. For a gold-hedging repository, it could concern correct units, provenance, reproducible calculations and explicit refusal to place trades without authorization—not a claim of investment performance. Neither domain is evaluated in the current artifact."
+      },
+      {
+        "id": "recommendation",
+        "type": "markdown",
+        "body": "## Next decision — make the intended comparison measurable\n\n> **HOLD main-scale runs and efficacy claims. Continue only under a prospectively recorded feasibility and benchmark plan.**\n\n1. **Review useful repair generation.** Effective edits are possible, but the latest prompt over-specialized and all evaluated edits regressed on training. Review training-only evidence; decide whether to change the proposer, evidence representation or repair vocabulary. Bundle changes only if causal attribution is not the claim.\n2. **Preserve honest stopping rules.** Retain abstentions, rejected edits and their costs. Do not lower gates, force promotion or choose a favorable pilot after seeing outcomes.\n3. **Independently review the candidate benchmark.** The 60-mechanism draft exists; audit its task contracts, separately implemented reference solvers, adversarial grading cases and group-disjoint split assumptions. An independent reviewer must verify intended solution structures; different seeds alone are insufficient.\n4. **Budget and analyze before the final test.** Measure baseline stability and end-to-end resource use, choose feasible seed/group counts, bind the analysis to the frozen manifest and settle precision. Keep opened pilot tests out of tuning.\n5. **Resolve the contribution.** Compare exact mechanisms with the closest work. Add a matched task-time scaling baseline if claiming overall compute efficiency; otherwise explicitly withhold that claim.\n6. **Set a product acceptance contract.** Select one actual business workflow, stable promises and reviewable pivots. Report discovery experiments separately from protected release checks.\n\n**Stop criterion:** the main gate comparison cannot be interpreted until directed candidates clear common eligibility and reach both gate mechanisms. An unsuccessful proposal pipeline is a feasibility finding, not a negative result about gate superiority."
+      },
+      {
+        "id": "coauthor_questions",
+        "type": "markdown",
+        "body": "## Co-author review — six decisions with clear outputs\n\n1. **Contribution:** approve a one-sentence claim after comparing exact gate mechanisms with HarnessLens, Self-Harness and HarnessFix. Which falsifiable result would add knowledge?\n2. **Search-space validity:** review the effective operators and diagnosis masks. Review the observed over-specialization and decide whether another prospectively frozen proposer study is justified.\n3. **Benchmark independence:** review the 60-mechanism draft and public review packet, or nominate an independent reviewer for structural task groups, reference solutions and failure severity. New numbers in the same template do not establish structural generalization.\n4. **Statistical precision:** select meaningful margins and feasible group/seed counts before final outcomes. The draft margins are choices, not established industry standards.\n5. **Product relevance:** choose one company workflow and concrete acceptance scenarios. Medical extraction and gold-hedging calculations remain hypothetical domain studies, not measured results.\n6. **Release and authorship:** confirm author details and contributions, repository visibility, licensing and final manuscript approval. The user requested private code; the last recorded project audit found a public repository; visibility has not been rechecked for this HTML refresh. Do not share code assuming it is private.\n\n**Suggested review order:** research contribution → effective operators → benchmark validity → resources/statistics → manuscript scope. These decisions unblock the science more than additional visual polish or a broader title."
+      },
+      {
+        "id": "reproducibility",
+        "type": "markdown",
+        "body": "## Reproducibility — immutable evidence and rebuild path\n\n- **Result archive:** `results/roho-smoke-results.zip` — 34,514 bytes\n- **Archive SHA-256:** `4d0eafcb592394c8e61868537de1eb7b13de0ffb311f6e2582757e9b1f81efbd`\n- **Freeze hash:** `e7f82d744dbf75802ddd34ea9bf3bd513337529af27b712f2cf48e67d4abd228`\n- **Test hash:** `5df1ea40fbbbc51d26c5ab4cdf06bbdd15333bedb732a2f498328743817b94ee`\n- **Source hash:** `25b46732c318763c2aa80f5158301a5184d7aa8c6b04157cf32eed0d8f4cf51d`\n- **Contents:** report, state/freeze manifest, environment and model records, model-call ledger, test summary/outcomes and 30 episode traces.\n\nThe archive validates with `unzip -t`. The repository's automated suite passed 26 tests after the float32/preflight correction.\n\n**Historical briefing audit:** the then-current local suite passed 32 tests; an independent reconciliation of the original ZIP checks arm scores, task token totals, proposal payloads, hashes and all ledger aggregates. The older GPU results remain unchanged. The historical 26-test result is not being relabeled as a new GPU run.\n\n**Follow-ups:** the contract-v2, finite-label and staged archives are independently reconciled by **scripts/audit_contract_smoke.py**. Source controls beside the new tables expose exact artifact identities. All frozen source hashes, raw classifications/proposals, decisions, episodes and completed-call ledgers are retained; no empirical records were rewritten.\n\n**Current verification:** 113 local software tests pass. Archive audits and independent grade reconstruction were rerun for this briefing: 30 original, 90 contract, 120 finite-label and 100 staged episodes—340 recorded episodes in total. The separate regrader shares the public task specification; it does not establish independent benchmark design, full tool replay or trace authenticity.\n\n**Latest preserved run:** staged private notebook Quick Save Version #4 was saved without rerun; the GPU session was recorded stopped after archive verification. This HTML refresh did not launch or change a Kaggle run.\n\n**Tools used across the project:** Python standard-library archive/numerical audit and unit tests; Node canonical HTML packaging and browser verification; authenticated browser/native download for Kaggle; Agent Reach / Exa for discovery; primary arXiv pages for related-work checks. No patient data, private credentials or model weights are embedded in this file. This HTML has not been emailed, publicly published or submitted to arXiv.\n\n**Rebuild this briefing:** run the archive audits and local tests, then **node reports/coauthor-executive/update_readiness.mjs** and the packaged HTML delivery command documented in REPORT_NOTES.md. The HTML includes narrative, charts, tables and source details in one file; no server, account sign-in or sibling files are required. The raw archives and manuscript remain separate research artifacts."
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-09-21T23:41:41.463Z",
+    "status": "ready",
+    "datasets": {
+      "headline_metrics": [
+        {
+          "test_success_rate": 0.6,
+          "test_tasks": 5,
+          "accepted_mutations": 0,
+          "distinct_final_harnesses": 1,
+          "search_tokens_per_learned_arm": 918,
+          "total_completed_call_tokens": 20830,
+          "completed_model_calls": 84
+        }
+      ],
+      "arm_results": [
+        {
+          "arm_code": "A",
+          "arm_label": "Fixed H0",
+          "proposal_guidance": "None",
+          "development_gate": "None",
+          "edit_budget_components": 0,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 0,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm_code": "C",
+          "arm_label": "Failure-directed · aggregate gate · budget 3",
+          "proposal_guidance": "Failure-directed with enforced mask",
+          "development_gate": "Aggregate non-decrease",
+          "edit_budget_components": 3,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 918,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm_code": "D",
+          "arm_label": "Failure-directed · task gate · budget 3",
+          "proposal_guidance": "Failure-directed with enforced mask",
+          "development_gate": "Task-level zero observed loss",
+          "edit_budget_components": 3,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 918,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm_code": "E",
+          "arm_label": "Failure-directed · task gate · budget 1",
+          "proposal_guidance": "Failure-directed with enforced mask",
+          "development_gate": "Task-level zero observed loss",
+          "edit_budget_components": 1,
+          "test_success_rate": 0.6,
+          "solved_count": 3,
+          "test_count": 5,
+          "solved_display": "3 / 5",
+          "lost_successes": 0,
+          "previously_solved": 3,
+          "anchor_regression_rate": 0,
+          "mean_task_tokens": 602.6,
+          "search_tokens": 918,
+          "accepted_mutations": 0,
+          "harness_changed": "No",
+          "final_harness_hash": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        }
+      ],
+      "task_results": [
+        {
+          "sequence": 1,
+          "task_id": "test-0000",
+          "family": "Filesystem",
+          "outcome": "Failed",
+          "success": false,
+          "termination_reason": "finished",
+          "steps": 4,
+          "input_tokens": 835,
+          "output_tokens": 78,
+          "total_tokens": 913,
+          "tool_errors": 0,
+          "diagnostic": "Read delta38, then incorrectly wrote 10 and described it as the uppercase result."
+        },
+        {
+          "sequence": 2,
+          "task_id": "test-0001",
+          "family": "Structured retrieval",
+          "outcome": "Solved",
+          "success": true,
+          "termination_reason": "finished",
+          "steps": 3,
+          "input_tokens": 771,
+          "output_tokens": 57,
+          "total_tokens": 828,
+          "tool_errors": 0,
+          "diagnostic": "Retrieved the required record and returned 518."
+        },
+        {
+          "sequence": 3,
+          "task_id": "test-0002",
+          "family": "Calculation",
+          "outcome": "Solved",
+          "success": true,
+          "termination_reason": "finished",
+          "steps": 2,
+          "input_tokens": 375,
+          "output_tokens": 33,
+          "total_tokens": 408,
+          "tool_errors": 0,
+          "diagnostic": "Computed and returned 560."
+        },
+        {
+          "sequence": 4,
+          "task_id": "test-0003",
+          "family": "Table query",
+          "outcome": "Solved",
+          "success": true,
+          "termination_reason": "finished",
+          "steps": 2,
+          "input_tokens": 390,
+          "output_tokens": 40,
+          "total_tokens": 430,
+          "tool_errors": 0,
+          "diagnostic": "Aggregated the requested rows and returned 94."
+        },
+        {
+          "sequence": 5,
+          "task_id": "test-0004",
+          "family": "Multi-tool workflow",
+          "outcome": "Failed",
+          "success": false,
+          "termination_reason": "tool_error",
+          "steps": 2,
+          "input_tokens": 380,
+          "output_tokens": 54,
+          "total_tokens": 434,
+          "tool_errors": 1,
+          "diagnostic": "Emitted two JSON tool calls in one response; parser failed with Extra data."
+        }
+      ],
+      "proposal_results": [
+        {
+          "arm_code": "C",
+          "iteration": 0,
+          "slot": 0,
+          "diagnosis": "unknown",
+          "proposed_change": "{\"changes\":{\"agent_harness\":{\"new_value\":{\"memory_policy\":\"last_results\"}}},\"hypothesis\":\"Restricts the memory usage for better performance.\"}",
+          "rejection_reason": "invalid_proposal: Empty changes or forbidden component",
+          "eligible": false
+        },
+        {
+          "arm_code": "D",
+          "iteration": 0,
+          "slot": 0,
+          "diagnosis": "unknown",
+          "proposed_change": "{\"changes\":{\"agent_harness\":{\"new_value\":{\"memory_policy\":\"last_results\"}}},\"hypothesis\":\"Restricts the memory usage for better performance.\"}",
+          "rejection_reason": "invalid_proposal: Empty changes or forbidden component",
+          "eligible": false
+        },
+        {
+          "arm_code": "E",
+          "iteration": 0,
+          "slot": 0,
+          "diagnosis": "unknown",
+          "proposed_change": "{\"changes\":{\"agent_harness\":{\"new_value\":{\"memory_policy\":\"last_results\"}}},\"hypothesis\":\"Restricts the memory usage for better performance.\"}",
+          "rejection_reason": "invalid_proposal: Empty changes or forbidden component",
+          "eligible": false
+        }
+      ],
+      "runtime_ledger": [
+        {
+          "sequence": 1,
+          "scope": "baseline",
+          "purpose": "Shared train/development baseline",
+          "calls": 26,
+          "input_tokens": 5499,
+          "output_tokens": 525,
+          "total_tokens": 6024,
+          "model_call_seconds": 23.7968
+        },
+        {
+          "sequence": 2,
+          "scope": "C",
+          "purpose": "Diagnosis and proposal search",
+          "calls": 2,
+          "input_tokens": 869,
+          "output_tokens": 49,
+          "total_tokens": 918,
+          "model_call_seconds": 2.602
+        },
+        {
+          "sequence": 3,
+          "scope": "D",
+          "purpose": "Diagnosis and proposal search",
+          "calls": 2,
+          "input_tokens": 869,
+          "output_tokens": 49,
+          "total_tokens": 918,
+          "model_call_seconds": 2.496
+        },
+        {
+          "sequence": 4,
+          "scope": "E",
+          "purpose": "Diagnosis and proposal search",
+          "calls": 2,
+          "input_tokens": 869,
+          "output_tokens": 49,
+          "total_tokens": 918,
+          "model_call_seconds": 2.5089
+        },
+        {
+          "sequence": 5,
+          "scope": "test-A",
+          "purpose": "Final test for A",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.2836
+        },
+        {
+          "sequence": 6,
+          "scope": "test-C",
+          "purpose": "Final test for C",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.1022
+        },
+        {
+          "sequence": 7,
+          "scope": "test-D",
+          "purpose": "Final test for D",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.2222
+        },
+        {
+          "sequence": 8,
+          "scope": "test-E",
+          "purpose": "Final test for E",
+          "calls": 13,
+          "input_tokens": 2751,
+          "output_tokens": 262,
+          "total_tokens": 3013,
+          "model_call_seconds": 12.4007
+        }
+      ],
+      "pilot_inventory": [
+        {
+          "order": 1,
+          "pilot": "20 Sep · original",
+          "split": "5 / 5 / 5",
+          "arms": "A C D E",
+          "valid": "0 / 3",
+          "directed_gate": 0,
+          "promotions": 0,
+          "final": "3 / 5 each",
+          "tokens": 20830,
+          "calls": 84,
+          "episodes": 30,
+          "bottleneck": "Nested proposal schema"
+        },
+        {
+          "order": 2,
+          "pilot": "22 Sep · contract-v2",
+          "split": "5 / 5 / 10",
+          "arms": "A B C D E",
+          "valid": "3 / 12",
+          "directed_gate": 0,
+          "promotions": 0,
+          "final": "6 / 10 each",
+          "tokens": 62672,
+          "calls": 240,
+          "episodes": 90,
+          "bottleneck": "Unsupported classifier label"
+        },
+        {
+          "order": 3,
+          "pilot": "22 Sep · finite-label",
+          "split": "5 / 5 / 10",
+          "arms": "A B C D E",
+          "valid": "6 / 12",
+          "directed_gate": 0,
+          "promotions": 0,
+          "final": "4 / 10 each",
+          "tokens": 87641,
+          "calls": 336,
+          "episodes": 120,
+          "bottleneck": "Masks, costs and ineffective edits"
+        },
+        {
+          "order": 4,
+          "pilot": "22 Sep · staged proposer",
+          "split": "5 / 5 / 10",
+          "arms": "A B C D E",
+          "valid": "4 / 12",
+          "directed_gate": 0,
+          "promotions": 0,
+          "final": "6 / 10 each",
+          "tokens": 69185,
+          "calls": 271,
+          "episodes": 100,
+          "bottleneck": "Abstention and training-regressive edits"
+        }
+      ],
+      "latest_arms": [
+        {
+          "arm": "A",
+          "configuration": "Fixed H0",
+          "solved": "4 / 10",
+          "lost": "0 / 4",
+          "mean_tokens": 698.2,
+          "optimization_tokens": 0,
+          "changed": "No",
+          "success_rate": 0.4,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "B",
+          "configuration": "Unguided · aggregate · budget 3",
+          "solved": "4 / 10",
+          "lost": "0 / 4",
+          "mean_tokens": 698.2,
+          "optimization_tokens": 19316,
+          "changed": "No",
+          "success_rate": 0.4,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "C",
+          "configuration": "Directed · aggregate · budget 3",
+          "solved": "4 / 10",
+          "lost": "0 / 4",
+          "mean_tokens": 698.2,
+          "optimization_tokens": 9313,
+          "changed": "No",
+          "success_rate": 0.4,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "D",
+          "configuration": "Directed · task retention · budget 3",
+          "solved": "4 / 10",
+          "lost": "0 / 4",
+          "mean_tokens": 698.2,
+          "optimization_tokens": 9313,
+          "changed": "No",
+          "success_rate": 0.4,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "E",
+          "configuration": "Directed · task retention · budget 1",
+          "solved": "4 / 10",
+          "lost": "0 / 4",
+          "mean_tokens": 698.2,
+          "optimization_tokens": 9287,
+          "changed": "No",
+          "success_rate": 0.4,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        }
+      ],
+      "latest_progress": [
+        {
+          "stage": "Scheduled slots",
+          "count": 12,
+          "denominator": 12,
+          "meaning": "All slots recorded"
+        },
+        {
+          "stage": "Valid candidate slots",
+          "count": 6,
+          "denominator": 12,
+          "meaning": "Distinct within each arm/iteration"
+        },
+        {
+          "stage": "Development gate entries",
+          "count": 0,
+          "denominator": 12,
+          "meaning": "After common eligibility"
+        },
+        {
+          "stage": "Promoted edits",
+          "count": 0,
+          "denominator": 12,
+          "meaning": "Final harness updates"
+        }
+      ],
+      "staged_progress": [
+        {
+          "stage": "Scheduled slots",
+          "count": 12,
+          "denominator": 12,
+          "meaning": "All recorded, including eight abstentions"
+        },
+        {
+          "stage": "Valid candidate slots",
+          "count": 4,
+          "denominator": 12,
+          "meaning": "Four arm-scoped candidates; two globally unique hashes"
+        },
+        {
+          "stage": "Development gate entries",
+          "count": 0,
+          "denominator": 12,
+          "meaning": "Only after common eligibility; development rollouts still occurred"
+        },
+        {
+          "stage": "Promoted edits",
+          "count": 0,
+          "denominator": 12,
+          "meaning": "Updates to the deployed final harness"
+        }
+      ],
+      "staged_arms": [
+        {
+          "arm": "A",
+          "configuration": "Fixed H0",
+          "solved": "6 / 10",
+          "lost": "0 / 6",
+          "mean_tokens": 599.1,
+          "optimization_tokens": 0,
+          "changed": "No",
+          "success_rate": 0.6,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "B",
+          "configuration": "Unguided · aggregate · budget 3",
+          "solved": "6 / 10",
+          "lost": "0 / 6",
+          "mean_tokens": 599.1,
+          "optimization_tokens": 5256,
+          "changed": "No",
+          "success_rate": 0.6,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "C",
+          "configuration": "Directed · aggregate · budget 3",
+          "solved": "6 / 10",
+          "lost": "0 / 6",
+          "mean_tokens": 599.1,
+          "optimization_tokens": 9319,
+          "changed": "No",
+          "success_rate": 0.6,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "D",
+          "configuration": "Directed · task retention · budget 3",
+          "solved": "6 / 10",
+          "lost": "0 / 6",
+          "mean_tokens": 599.1,
+          "optimization_tokens": 9319,
+          "changed": "No",
+          "success_rate": 0.6,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        },
+        {
+          "arm": "E",
+          "configuration": "Directed · task retention · budget 1",
+          "solved": "6 / 10",
+          "lost": "0 / 6",
+          "mean_tokens": 599.1,
+          "optimization_tokens": 9319,
+          "changed": "No",
+          "success_rate": 0.6,
+          "harness_sha256": "be1fcc58d8b42b44a0e24895ba5252eebe3cddee92f68edcd7f5fa658095ae82"
+        }
+      ],
+      "staged_candidates": [
+        {
+          "arm": "B",
+          "edit": "calculate_first + artifact_exists",
+          "train": "1 / 5",
+          "dev": "1 / 5",
+          "lost": "2 / 3",
+          "decision": "Training regression"
+        },
+        {
+          "arm": "C",
+          "edit": "Same task-specific replacement prompt",
+          "train": "2 / 5",
+          "dev": "2 / 5",
+          "lost": "1 / 3",
+          "decision": "Training regression"
+        },
+        {
+          "arm": "D",
+          "edit": "Same task-specific replacement prompt",
+          "train": "2 / 5",
+          "dev": "2 / 5",
+          "lost": "1 / 3",
+          "decision": "Training regression"
+        },
+        {
+          "arm": "E",
+          "edit": "Same task-specific replacement prompt",
+          "train": "2 / 5",
+          "dev": "2 / 5",
+          "lost": "1 / 3",
+          "decision": "Training regression"
+        }
+      ]
+    },
+    "accessIssues": []
+  },
+  "sources": [
+    {
+      "id": "corrected_artifact",
+      "label": "Corrected ROHO Kaggle smoke artifact",
+      "path": "results/roho-smoke-results.zip",
+      "query": {
+        "engine": "Local ZIP and JSON audit",
+        "description": "Reviewed test_summary.json, test_outcomes.json, state.json, model.json, test_opened.json, model_calls.jsonl and all episode records from the corrected float32 Kaggle run.",
+        "language": "jq and deterministic reconciliation",
+        "executed_at": "2026-09-20T10:39:24Z",
+        "tables_used": [
+          "test_summary.json",
+          "test_outcomes.json",
+          "state.json",
+          "model.json",
+          "test_opened.json",
+          "model_calls.jsonl",
+          "episodes/*.json"
+        ],
+        "filters": [
+          "Corrected float32 run only",
+          "Excluded prior fp16 numerical-failure attempt",
+          "Final-test arm A used for task-family diagnostics because all final harness hashes are identical"
+        ],
+        "metric_definitions": [
+          "Task success = successful externally graded tasks / attempted tasks",
+          "Mean task tokens = mean(input_tokens + output_tokens) across final-test tasks",
+          "Search tokens = completed diagnosis/proposal input and output tokens for the named arm",
+          "Lost success = task solved by baseline H0 and failed by the evaluated final harness"
+        ]
+      }
+    },
+    {
+      "id": "evidence_snapshot",
+      "label": "Executed SQL reconstruction of reviewed report evidence",
+      "path": "reports/coauthor-readout/evidence_snapshot.sql",
+      "query": {
+        "engine": "SQLite",
+        "description": "Executed local reconstruction of the reviewed arm, task, proposal and model-call ledger rows used by native report widgets. Values were reconciled to the corrected ZIP before execution. Independently reconciled again on 22 September 2026 using reports/coauthor-readout/verify_evidence.py against results/roho-smoke-results.zip. The SQL reconstruction is a presentation transform, not the experiment generator.",
+        "language": "SQL",
+        "executed_at": "2026-09-20T10:39:24Z",
+        "tables_used": [
+          "arm_results",
+          "task_results",
+          "proposal_results",
+          "runtime_ledger"
+        ],
+        "filters": [
+          "Corrected float32 run only",
+          "Arm A task rows used because all final harness hashes are identical"
+        ],
+        "metric_definitions": [
+          "Task success = successful externally graded tasks / attempted tasks",
+          "Mean task tokens = mean(input_tokens + output_tokens) across final-test tasks",
+          "Search tokens = completed diagnosis/proposal input and output tokens for the named arm",
+          "Accepted mutations = proposals surviving structural validation and promotion gates"
+        ]
+      }
+    },
+    {
+      "id": "result_summary",
+      "label": "Human-audited smoke result summary",
+      "path": "results/README.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Maintainer-authored interpretation, integrity record and next-decision note for the corrected artifact.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    },
+    {
+      "id": "prospective_protocol",
+      "label": "ROHO experimental protocol v0.1",
+      "path": "PROTOCOL.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Prospective research questions, arms, gates, metrics, isolation rules and scale-up criteria.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    },
+    {
+      "id": "architecture_contract",
+      "label": "ROHO architecture and implementation contract",
+      "path": "ARCHITECTURE.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Trusted-controller boundary, six editable components, candidate contract, trace schema and algorithm contract.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    },
+    {
+      "id": "research_log",
+      "label": "ROHO research log",
+      "path": "RESEARCH_LOG.md",
+      "query": {
+        "engine": "Local Markdown review",
+        "description": "Chronological execution record including the excluded fp16 numerical incident and corrective rerun.",
+        "language": "Markdown",
+        "executed_at": "2026-09-20T10:39:24Z"
+      }
+    },
+    {
+      "id": "contract_v2",
+      "label": "Contract-v2 prospectively written protocol",
+      "path": "CONTRACT_SMOKE_PROTOCOL.md",
+      "query": {
+        "engine": "Reviewed immutable research artifacts",
+        "language": "JSON / Python",
+        "description": "Preserved design preceding the completed contract-v2 pilot; not the source of empirical outcomes. The separate finite-label follow-up uses ENUM_SMOKE_PROTOCOL.md.",
+        "executed_at": "2026-09-21T21:51:38.545Z"
+      }
+    },
+    {
+      "id": "current_audit",
+      "label": "Current software checks — not a new model experiment",
+      "path": "reports/coauthor-executive/readiness-audit.json",
+      "query": {
+        "engine": "Reviewed local ROHO source and checks",
+        "language": "Python / JSON / Markdown",
+        "description": "113 local unittest checks pass. Four immutable archive audits and 340 episode-grade reconstructions pass. Frozen staged GPU source had 64 tests; later tests are local software validation, not empirical observations.",
+        "executed_at": "2026-09-21T23:41:41.463Z"
+      }
+    },
+    {
+      "id": "implementation_status",
+      "label": "Main-study implementation gaps",
+      "path": "IMPLEMENTATION_STATUS.md",
+      "query": {
+        "engine": "Reviewed project artifact",
+        "description": "Reviewed alongside PROTOCOL.md and SUBMISSION_STATUS.md. Historical statements that no experiments ran or the repository is private are not adopted as current facts.",
+        "language": "Markdown / Python",
+        "executed_at": "2026-09-21T20:48:37.346Z"
+      }
+    },
+    {
+      "id": "contract_results",
+      "label": "Contract-v2 independent result audit",
+      "path": "results/contract-smoke-audit.json",
+      "query": {
+        "engine": "Reviewed immutable research artifacts",
+        "language": "JSON / Python",
+        "description": "Recomputed by scripts/audit_contract_smoke.py from results/roho-contract-smoke-results.zip; SHA-256 6b5b45b09735ea57b39b5351350ff25807ba533ad6c302adb2bb73f7fa433a3b. Source ZIP, freeze, candidates, gates, episodes and metering reconciled. Exploratory pilot, not main study.",
+        "executed_at": "2026-09-21T21:51:38.545Z"
+      }
+    },
+    {
+      "id": "finite_results",
+      "label": "Finite-label independent result audit",
+      "path": "results/enum-smoke-audit.json",
+      "query": {
+        "engine": "SQLite 3 with JSON1 and CLI readfile",
+        "language": "SQL",
+        "description": "Recomputed by scripts/audit_contract_smoke.py --profile enum from results/roho-enum-smoke-results.zip; SHA-256 e04f3f32c40784eb6e5e6b219281f9815e7a1afda78e3202d975fe15db6ffd80. Frozen source 93a174bc377727e34c36f3a5c8527e463364bcc273ff41626121e41d977b5bb4. All planned slots and completed-call accounting reconciled. See results/ENUM_SMOKE_FINDINGS.md for code-level operator equivalence.",
+        "executed_at": "2026-09-21T21:51:38.545Z",
+        "sql": "-- Final outcomes from the independently reconciled finite-label archive.\nSELECT key AS arm,\n  CASE key WHEN 'A' THEN 'Fixed H0'\n    WHEN 'B' THEN 'Unguided · aggregate · budget 3'\n    WHEN 'C' THEN 'Directed · aggregate · budget 3'\n    WHEN 'D' THEN 'Directed · task retention · budget 3'\n    WHEN 'E' THEN 'Directed · task retention · budget 1' END AS configuration,\n  json_extract(value, '$.solved') || ' / ' || json_extract(value, '$.n') AS solved,\n  json_extract(value, '$.anchor_regression.lost') || ' / ' ||\n    json_extract(value, '$.anchor_regression.previously_solved') AS lost,\n  json_extract(value, '$.mean_tokens') AS mean_tokens,\n  json_extract(value, '$.search_tokens') AS optimization_tokens,\n  CASE json_extract(value, '$.promoted') WHEN 1 THEN 'Yes' ELSE 'No' END AS changed,\n  json_extract(value, '$.success') AS success_rate,\n  json_extract(value, '$.harness_sha256') AS harness_sha256\nFROM json_each(json_extract(json(readfile('results/enum-smoke-audit.json')), '$.final_test'))\nORDER BY key;\n"
+      }
+    },
+    {
+      "id": "pilot_inventory",
+      "label": "Three completed exploratory pilots",
+      "path": "reports/coauthor-executive/update_followups.mjs",
+      "query": {
+        "engine": "SQLite 3 with JSON1 and CLI readfile",
+        "language": "SQL",
+        "description": "Presentation transformation of the preserved 20 September report datasets plus results/contract-smoke-audit.json and results/enum-smoke-audit.json. Different fixtures/seeds/protocols: descriptive chronology, never a causal ablation or pooled efficacy estimate.",
+        "executed_at": "2026-09-21T21:51:38.545Z",
+        "sql": "-- Descriptive inventory, not a pooled efficacy estimate or matched ablation.\nWITH original AS (\n  SELECT json(readfile('reports/coauthor-executive/original-smoke-audit.json')) AS doc\n), followups AS (\n  SELECT 2 AS ord, '22 Sep · contract-v2' AS pilot,\n    json(readfile('results/contract-smoke-audit.json')) AS doc,\n    'Unsupported classifier label' AS bottleneck\n  UNION ALL\n  SELECT 3, '22 Sep · finite-label',\n    json(readfile('results/enum-smoke-audit.json')),\n    'Masks, costs and ineffective edits'\n), inventory AS (\n  SELECT 1 AS \"order\", '20 Sep · original' AS pilot, '5 / 5 / 5' AS split,\n    'A C D E' AS arms, '0 / 3' AS valid, 0 AS directed_gate,\n    json_extract(doc, '$.accepted_mutations') AS promotions,\n    json_extract(doc, '$.test_successes_per_arm') || ' / ' ||\n      json_extract(doc, '$.test_tasks_per_arm') || ' each' AS final,\n    json_extract(doc, '$.completed_tokens') AS tokens,\n    json_extract(doc, '$.completed_calls') AS calls,\n    json_extract(doc, '$.episodes') AS episodes,\n    'Nested proposal schema' AS bottleneck FROM original\n  UNION ALL\n  SELECT ord, pilot, '5 / 5 / 10', 'A B C D E',\n    json_extract(doc, '$.distinct_evaluated_candidates') || ' / ' ||\n      json_extract(doc, '$.scheduled_slots'),\n    json_array_length(json_extract(doc, '$.directed_development_gate_entries')),\n    (SELECT sum(json_extract(value, '$.promoted')) FROM json_each(json_extract(doc, '$.final_test'))),\n    json_extract(doc, '$.final_test.A.solved') || ' / ' ||\n      json_extract(doc, '$.final_test.A.n') || ' each',\n    json_extract(doc, '$.completed_call_tokens'),\n    json_extract(doc, '$.completed_model_calls'),\n    json_extract(doc, '$.episodes'), bottleneck FROM followups\n)\nSELECT * FROM inventory ORDER BY \"order\";\n"
+      }
+    },
+    {
+      "id": "theory_draft",
+      "label": "Elementary retention analysis in working manuscript",
+      "path": "paper/sections/retention_theory.tex",
+      "query": {
+        "engine": "Reviewed immutable ROHO artifacts",
+        "language": "Python / JSON",
+        "description": "Elementary proofs and fixed-candidate probability illustrations, not new-theorem claims or pilot confidence intervals. Now integrated in the compiled working manuscript; main study remains unrun.",
+        "executed_at": "2026-09-21T22:48:09.153Z"
+      }
+    },
+    {
+      "id": "finite_progress",
+      "label": "Executed candidate-stage presentation query",
+      "path": "reports/coauthor-executive/latest_progress.sql",
+      "query": {
+        "engine": "SQLite 3 with JSON1 and CLI readfile",
+        "language": "SQL",
+        "description": "SQLite presentation query reads results/enum-smoke-audit.json, independently reconciled with results/roho-enum-smoke-results.zip. Not the original experimental computation. Distinctness is within arm/iteration, not globally or behaviorally.",
+        "executed_at": "2026-09-21T21:51:38.545Z",
+        "sql": "-- Presentation of an independently audited immutable pilot, not experiment generation.\nWITH audit AS (\n  SELECT json(readfile('results/enum-smoke-audit.json')) AS doc\n), stages AS (\n  SELECT 1 AS seq, 'Scheduled slots' AS stage,\n    json_extract(doc, '$.scheduled_slots') AS count,\n    json_extract(doc, '$.scheduled_slots') AS denominator,\n    'All slots recorded' AS meaning FROM audit\n  UNION ALL\n  SELECT 2, 'Valid candidate slots',\n    json_extract(doc, '$.distinct_evaluated_candidates'),\n    json_extract(doc, '$.scheduled_slots'),\n    'Distinct within each arm/iteration' FROM audit\n  UNION ALL\n  SELECT 3, 'Development gate entries',\n    json_array_length(json_extract(doc, '$.development_gate_entries')),\n    json_extract(doc, '$.scheduled_slots'),\n    'After common eligibility' FROM audit\n  UNION ALL\n  SELECT 4, 'Promoted edits',\n    (SELECT sum(json_extract(value, '$.promoted'))\n     FROM json_each(json_extract(doc, '$.final_test'))),\n    json_extract(doc, '$.scheduled_slots'),\n    'Final harness updates' FROM audit\n)\nSELECT stage, count, denominator, meaning FROM stages ORDER BY seq;\n",
+        "filters": [
+          "Completed finite-label pilot only; all 12 slots; no replacement or outcome filtering"
+        ],
+        "metric_definitions": [
+          {
+            "name": "Candidate slots",
+            "definition": "Counts of recorded scheduled slots, structurally valid distinct-within-arm candidates, entries to the actual development predicate, and promoted final harnesses."
+          }
+        ]
+      }
+    },
+    {
+      "id": "staged_results",
+      "label": "Staged pilot: archive, decisions and completed-call accounting",
+      "path": "results/staged-smoke-audit.json",
+      "query": {
+        "engine": "Reviewed immutable ROHO artifacts",
+        "language": "Python / JSON",
+        "description": "Recomputed from results/roho-staged-smoke-results.zip by scripts/audit_contract_smoke.py --profile staged. Archive SHA-256 7180e605f1fa75101a2aa126964f90eb9e50705ea06cd164aba984c084b197ab; source SHA-256 4fa65c7194c7ef65987ea6cca87c095b3d3a351b099f5be02c71026669cd3c87. All scheduled slots retained. 100 task episodes; neither independent tasks nor main-study evidence.",
+        "executed_at": "2026-09-21T22:48:09.153Z"
+      }
+    },
+    {
+      "id": "staged_mechanisms",
+      "label": "Staged pilot candidate edits and observed activation",
+      "path": "results/STAGED_SMOKE_FINDINGS.md",
+      "query": {
+        "engine": "Reviewed immutable ROHO artifacts",
+        "language": "Python / JSON",
+        "description": "Read with the frozen state.json decisions and episode activation_events in results/roho-staged-smoke-results.zip. Four evaluated candidates, two globally unique hashes; all rejected for training regression. Model explanations are not causal evidence.",
+        "executed_at": "2026-09-21T22:48:09.153Z"
+      }
+    },
+    {
+      "id": "four_pilot_evidence",
+      "label": "Four immutable pilots: independent reconstruction",
+      "path": "reports/coauthor-executive/update_staged.mjs",
+      "query": {
+        "engine": "Reviewed immutable ROHO artifacts",
+        "language": "Python / JSON",
+        "description": "This report calls paper.build_evidence.evidence(), which hash-checks all four archives, recomputes controller audits, independently reconstructs episode grades, and checks identical final-arm outcomes before collapsing each pilot. No archived model code is executed. Original: 30 episodes; contract: 90; finite-label: 120; staged: 100. Descriptive inventory, not pooled efficacy.",
+        "executed_at": "2026-09-21T22:48:09.153Z"
+      }
+    },
+    {
+      "id": "manuscript_status",
+      "label": "Working manuscript and clean-build receipt",
+      "path": "paper/generated/build_receipt.json",
+      "query": {
+        "engine": "Reviewed immutable ROHO artifacts",
+        "language": "Python / JSON",
+        "description": "Seven-page LaTeX working draft; clean Tectonic rebuild passed. Read with paper/STATUS.md and paper/QA_2026_09_22.md. Working source archive dist/roho-manuscript-working-source.zip; SHA-256 d1b7bb06e6dba87616b47c08c7a6d5788e41e2cf89e94ddee4f063746a2681f6. Buildability is not empirical completion, peer review, author approval or arXiv submission.",
+        "executed_at": "2026-09-21T22:48:09.153Z"
+      }
+    },
+    {
+      "id": "novelty_audit",
+      "label": "Bounded closest-mechanism and claim audit",
+      "path": "NOVELTY_AND_CLAIM_AUDIT.md",
+      "query": {
+        "engine": "Reviewed immutable ROHO artifacts",
+        "language": "Python / JSON",
+        "description": "Saved 22 September 2026 literature audit, including HarnessLens source reading at commit 369a5c8c7856902bed25024c293db61779b2c9f0. No reproduction or priority proof.",
+        "executed_at": "2026-09-21T22:48:09.153Z"
+      }
+    },
+    {
+      "id": "staged_progress",
+      "label": "Executed staged-pilot progression query",
+      "path": "reports/coauthor-executive/staged_progress.sql",
+      "query": {
+        "engine": "SQLite 3 with JSON1 and CLI readfile",
+        "language": "SQL",
+        "description": "Presentation-only SQLite transformation of results/staged-smoke-audit.json. The underlying audit was freshly recomputed from the pinned immutable staged archive and matched the saved results. All twelve slots retained.",
+        "executed_at": "2026-09-21T22:48:09.153Z",
+        "sql": "-- Presentation of the audited staged pilot, not experiment generation.\nWITH audit AS (\n  SELECT json(readfile('results/staged-smoke-audit.json')) AS doc\n), stages AS (\n  SELECT 1 AS seq, 'Scheduled slots' AS stage,\n    json_extract(doc, '$.scheduled_slots') AS count,\n    json_extract(doc, '$.scheduled_slots') AS denominator,\n    'All recorded, including eight abstentions' AS meaning FROM audit\n  UNION ALL\n  SELECT 2, 'Valid candidate slots',\n    json_extract(doc, '$.distinct_evaluated_candidates'),\n    json_extract(doc, '$.scheduled_slots'),\n    'Four arm-scoped candidates; two globally unique hashes' FROM audit\n  UNION ALL\n  SELECT 3, 'Development gate entries',\n    json_array_length(json_extract(doc, '$.development_gate_entries')),\n    json_extract(doc, '$.scheduled_slots'),\n    'Only after common eligibility; development rollouts still occurred' FROM audit\n  UNION ALL\n  SELECT 4, 'Promoted edits',\n    (SELECT sum(json_extract(value, '$.promoted'))\n     FROM json_each(json_extract(doc, '$.final_test'))),\n    json_extract(doc, '$.scheduled_slots'),\n    'Updates to the deployed final harness' FROM audit\n)\nSELECT stage, count, denominator, meaning FROM stages ORDER BY seq;\n"
+      }
+    },
+    {
+      "id": "four_pilot_table",
+      "label": "Four-pilot inventory presentation query",
+      "path": "paper/generated/evidence_manifest.json",
+      "query": {
+        "engine": "SQLite 3 with JSON1 and CLI readfile",
+        "language": "SQL",
+        "description": "Exact presentation transformation of hash-pinned archive evidence recomputed by paper.build_evidence.evidence() in this refresh. Source, episodes and final-arm equality are checked before each pilot is summarized.",
+        "executed_at": "2026-09-21T22:48:09.153Z",
+        "sql": "SELECT CAST(key AS INTEGER)+1 AS \"order\",\n CASE json_extract(value,'$.label') WHEN 'Original' THEN '20 Sep · original'\n WHEN 'Contract' THEN '22 Sep · contract-v2' WHEN 'Finite label' THEN '22 Sep · finite-label'\n ELSE '22 Sep · staged proposer' END AS pilot,\n CASE json_extract(value,'$.label') WHEN 'Original' THEN '5 / 5 / 5' ELSE '5 / 5 / 10' END AS split,\n json_extract(value,'$.valid') || ' / ' || json_extract(value,'$.slots') AS valid,\n json_extract(value,'$.directed_gate_entries') AS directed_gate,\n json_extract(value,'$.test_solved') || ' / ' || json_extract(value,'$.test_n') || ' each' AS final,\n json_extract(value,'$.completed_tokens') AS tokens\n FROM json_each(json_extract(json(readfile('paper/generated/evidence_manifest.json')),'$.pilots')) ORDER BY key;"
+      }
+    },
+    {
+      "id": "staged_arm_rows",
+      "label": "Staged final-arm presentation query",
+      "path": "results/staged-smoke-audit.json",
+      "query": {
+        "engine": "SQLite 3 with JSON1 and CLI readfile",
+        "language": "SQL",
+        "description": "Exact presentation transformation of final_test in the independently audited staged result archive; no rows dropped.",
+        "executed_at": "2026-09-21T22:48:09.153Z",
+        "sql": "-- Final outcomes from the independently reconciled staged archive.\nSELECT key AS arm,\n  CASE key WHEN 'A' THEN 'Fixed H0'\n    WHEN 'B' THEN 'Unguided · aggregate · budget 3'\n    WHEN 'C' THEN 'Directed · aggregate · budget 3'\n    WHEN 'D' THEN 'Directed · task retention · budget 3'\n    WHEN 'E' THEN 'Directed · task retention · budget 1' END AS configuration,\n  json_extract(value, '$.solved') || ' / ' || json_extract(value, '$.n') AS solved,\n  json_extract(value, '$.anchor_regression.lost') || ' / ' ||\n    json_extract(value, '$.anchor_regression.previously_solved') AS lost,\n  json_extract(value, '$.mean_tokens') AS mean_tokens,\n  json_extract(value, '$.search_tokens') AS optimization_tokens,\n  CASE json_extract(value, '$.promoted') WHEN 1 THEN 'Yes' ELSE 'No' END AS changed,\n  json_extract(value, '$.success') AS success_rate,\n  json_extract(value, '$.harness_sha256') AS harness_sha256\nFROM json_each(json_extract(json(readfile('results/staged-smoke-audit.json')), '$.final_test'))\nORDER BY key;\n"
+      }
+    },
+    {
+      "id": "staged_candidate_rows",
+      "label": "Staged candidate decision presentation query",
+      "path": "reports/coauthor-executive/staged_decisions.json",
+      "query": {
+        "engine": "SQLite 3 with JSON1 and CLI readfile",
+        "language": "SQL",
+        "description": "The JSON is a direct extraction of every state.json decision containing candidate_hash from the pinned staged ZIP. Query derives scores, losses and reasons. Read edit descriptions with results/STAGED_SMOKE_FINDINGS.md; that trace review distinguishes two actual configurations.",
+        "executed_at": "2026-09-21T22:48:09.153Z",
+        "sql": "SELECT json_extract(value,'$.arm') AS arm,\n CASE json_extract(value,'$.components[0]') WHEN 'tool_policy' THEN 'calculate_first + artifact_exists'\n ELSE 'Same task-specific replacement prompt' END AS edit,\n CAST(ROUND(json_extract(value,'$.train.success')*json_extract(value,'$.train.n')) AS INTEGER) || ' / ' || json_extract(value,'$.train.n') AS train,\n CAST(ROUND(json_extract(value,'$.dev.success')*json_extract(value,'$.dev.n')) AS INTEGER) || ' / ' || json_extract(value,'$.dev.n') AS dev,\n json_extract(value,'$.regression.lost') || ' / ' || json_extract(value,'$.regression.previously_solved') AS lost,\n CASE json_extract(value,'$.reason') WHEN 'training_regression' THEN 'Training regression' ELSE json_extract(value,'$.reason') END AS decision\n FROM json_each(json(readfile('reports/coauthor-executive/staged_decisions.json'))) ORDER BY arm;"
+      }
+    },
+    {
+      "id": "benchmark_readiness",
+      "label": "Candidate benchmark and independent-review requirements",
+      "path": "benchmark/REVIEW.md",
+      "query": {
+        "engine": "Reviewed local ROHO source and checks",
+        "language": "Python / JSON / Markdown",
+        "description": "Read with output/benchmark-review/CATALOGUE.md and manifest.json. Sixty candidate mechanisms, 360 public review fixtures, separately written but not independently authored reference algorithms. No protected main-test generation or model measurement.",
+        "executed_at": "2026-09-21T23:41:41.463Z"
+      }
+    },
+    {
+      "id": "evaluator_readiness",
+      "label": "Separate-process evaluator prototype and tested limitations",
+      "path": "EVALUATOR_BOUNDARY.md",
+      "query": {
+        "engine": "Reviewed local ROHO source and checks",
+        "language": "Python / JSON / Markdown",
+        "description": "Read with roho/evaluator_process.py and tests/test_evaluator_process.py. CPU scripted fixtures exercise confidentiality at the API boundary and worker deadlines. No malicious same-user security guarantee, GPU-path validation or complete proposer cost accounting.",
+        "executed_at": "2026-09-21T23:41:41.463Z"
+      }
+    },
+    {
+      "id": "analysis_readiness",
+      "label": "Frozen-identity analysis prototype and remaining integration",
+      "path": "ANALYSIS_READINESS.md",
+      "query": {
+        "engine": "Reviewed local ROHO source and checks",
+        "language": "Python / JSON / Markdown",
+        "description": "Read with roho/provenance.py, scripts/analyze_paired.py and tests/test_provenance.py. Exact manifest coverage, source identities and batch seals tested on synthetic records only; no empirical main-study intervals.",
+        "executed_at": "2026-09-21T23:41:41.463Z"
+      }
+    }
+  ],
+  "package_info": {
+    "artifactKind": "technical-research-report",
+    "audience": "research co-author",
+    "authors": [
+      "Saksham Mishra",
+      "Amir Hossein Kazemkhani"
+    ],
+    "affiliation": "University of Birmingham",
+    "evidenceStage": "Four exploratory pilots; main study unrun; compiled working draft, not submission-ready"
+  }
+}

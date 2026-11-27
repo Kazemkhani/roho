@@ -1,0 +1,120 @@
+\section{Method and measurement contract}
+\subsection{Editable and trusted components}
+Represent a harness as $H=(p,u,c,v,r,m)$: system prompt, tool policy, context
+policy, verification policy, recovery allowance and task-local memory policy.
+The baseline prompt asks the agent to complete the user's task using available
+tools concisely. Other baseline values select standard ordering, recent context,
+no additional artifact check, no retry allowance and no task-local memory.
+The immutable runtime appends the action schema independently of this prompt.
+
+The optimizer emits data, not executable source. It cannot change the task
+grader, benchmark labels, permissions, budget logic or evaluation controller.
+This is bounded harness configuration search, not unrestricted recursive
+source-code evolution. Evaluator immutability is a design boundary; software
+tests alone do not prove evaluator correctness or resistance to every attack.
+
+For parent $H_t$, a proposed change is admissible only if its keys and value
+types match the declared language and
+\begin{equation}
+ D(H_t,H')=\sum_{j=1}^{6}\mathbf{1}[H_{t,j}\ne H'_j]\le B.
+\end{equation}
+Additional implemented limits bound tokenizer-level component differences at
+256 tokens, total differences at 1,536 and serialized harness size at 4,096.
+This is a structural size constraint, not a bound on behavioral impact.
+Duplicate candidates consume their scheduled slot rather than receiving a
+replacement. A rejected or abstaining proposal also consumes its slot.
+
+\subsection{Proposal generation and failure direction}
+Training evidence contains up to three failed task prompts, termination reasons
+and bounded trace excerpts. It excludes reference answers and development or
+test traces. The classifier chooses among tool selection, tool argument,
+context, planning, verification, recovery and unknown. Unknown is a genuine
+abstention. A diagnosis restricts editable components; for example, the new
+effective-v2 tool-argument mask permits prompt and recovery edits. This mapping
+is a hypothesis about useful repair scope, not a proven causal attribution.
+
+The fourth pilot's staged-plan-v1 representation first samples a finite legal
+edit plan, including an abstain option. A selected prompt edit triggers a
+separate unconstrained call that drafts the replacement instruction. A final
+call states the predicted effect and risk. Drafted text is used verbatim;
+invalid or over-budget content is rejected, not repaired. Maximum new-token
+allowances are 384 for planning and 192 each for prompt and explanation.
+Proposal temperature is 0.7; task execution is greedy. Every completed stage
+is checkpointed and metered. These controls do not guarantee useful edits.
+
+Earlier pilots used a flat JSON proposal. A finite-label classifier was added
+after unsupported labels prevented directed proposals. The staged design also
+removes a tool-ordering alias and revises component masks. Because multiple
+changes are bundled and fixtures differ, successive pilots are not isolated
+causal ablations of the proposer.
+
+\subsection{Eligibility and the gate contrast}
+Let $T$ and $G$ denote training and development tasks. For set $U$, let
+$S_U(H)$ be task success and $C_U(H)$ mean completed input-plus-output tokens
+per attempted task, including failures. A candidate must first satisfy
+\begin{align}
+ S_T(H')&\ge S_T(H_t),\\
+ C_{T\cup G}(H')&\le 1.10\,C_{T\cup G}(\Hbase),\\
+ S_T(H')>S_T(H_t)&\quad\text{or}\quad C_T(H')\le0.95C_T(H_t).
+\end{align}
+The numerical margins are prespecified engineering choices, not validated
+industry thresholds. They must not be relaxed after seeing outcomes.
+
+The aggregate gate then requires $S_G(H')\ge S_G(H_t)$. The task-retention
+gate requires at least one parent-solved development task and no loss of any
+such task. With deterministic paired outcomes, retention implies aggregate
+non-decrease, but the converse does not hold. The runtime currently collects
+candidate development rollouts before applying common eligibility; therefore
+zero entries into the acceptance predicate does not imply zero development
+evaluation cost.
+
+Eligible candidates are ranked by training success, then training tokens,
+serialized harness token count, and finally a stable hash. If none qualifies,
+the parent remains unchanged. A search-ceiling interruption prevents promotion
+from that unfinished tournament. Reusing a development gate makes it part of
+the selection procedure, not an untouched validation sample.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Arm & Proposal scope & Gate & $B$\\
+\midrule
+A & Fixed baseline & None & 0\\
+B & All components & Aggregate & 3\\
+C & Failure-directed & Aggregate & 3\\
+D & Failure-directed & Retention & 3\\
+E & Failure-directed & Retention & 1\\
+\bottomrule
+\end{tabular}
+\caption{Implemented mechanism contrasts. B is not a reproduction of an
+external unrestricted-code optimizer. The nominal six-component F arm is
+excluded because current directed masks expose at most three components.}
+\label{tab:arms}
+\end{table}
+
+\subsection{Outcomes, activation and resources}
+The primary intended comparison is D versus C. For frozen final harness $H$,
+anchor regression on final set $U$ is
+\begin{equation}
+ \widehat R_U(H)=
+ \frac{\sum_{x\in U}y(x,\Hbase)[1-y(x,H)]}
+ {\sum_{x\in U}y(x,\Hbase)}.
+\end{equation}
+The rate is undefined when the denominator is zero. Report the numerator and
+denominator alongside the rate, paired success differences, task token ratios
+and search expenditure. We avoid a composite efficiency ratio whose denominator
+can approach zero or change sign. No post-hoc weighting trades away a regression.
+
+Three events must be distinguished: assignment of an edit; execution of the
+branch or changed input it controls; and a changed task outcome. A changed hash
+only establishes the first. Instrumented model inputs and activation events
+support the second; they do not establish causation. The final comparison
+requires outcomes and paired uncertainty at the intended generalization unit.
+
+Tokens from diagnosis, all proposer stages and candidate rollouts count toward
+each arm's search scope. Shared baseline work and final evaluation are listed
+separately. Recorded generation time excludes model loading, setup and GPU idle
+allocation. Interrupted in-flight calls may be incompletely metered, and current
+timeouts are cooperative. Tokens and generation seconds are not monetary cost,
+energy use or end-to-end deployment latency.

@@ -14,6 +14,10 @@ def episode(task, harness, backend, config, seed):
     public = task.prompt + "\nAvailable virtual files: " + canonical(sorted(files))
     base = [{"role": "system", "content": system}, {"role": "user", "content": public}]
     history, events, results = [], [], []
+    model_events = []
+    activation_events = [{"event": "initial_prompt", "policy": harness["system_prompt"]},
+                         {"event": "tool_order", "policy": harness["tool_policy"],
+                          "order": tools, "differs_from_standard": tools != list(TOOL_DOCS)}]
     used_input = used_output = errors = 0
     answer, reason = "", "step_limit"
     started = time.monotonic()
@@ -25,9 +29,14 @@ def episode(task, harness, backend, config, seed):
         retained = history[-keep:]
         if harness["context_policy"] == "preserve_first" and len(history) > keep:
             retained = history[:2] + history[-(keep-2):]
+        if len(history) > keep:
+            activation_events.append({"event": "history_selection", "step": step,
+                                      "policy": harness["context_policy"],
+                                      "available_messages": len(history), "retained_messages": len(retained)})
         messages = base + retained
         if harness["memory_policy"] == "last_results" and results:
             messages = messages + [{"role": "user", "content": "Recent tool results: " + canonical(results[-2:])}]
+            activation_events.append({"event": "memory_injected", "step": step, "results": min(2, len(results))})
         try:
             text, usage = backend.complete(messages, config["max_new_tokens"], seed + step)
         except ValueError as exc:
@@ -36,6 +45,7 @@ def episode(task, harness, backend, config, seed):
             break
         used_input += usage["input_tokens"]
         used_output += usage["output_tokens"]
+        model_events.append({"step": step, "messages": messages, "text": text, "usage": usage})
         try:
             call = parse_object(text)
             if set(call) != {"tool", "args"}:
@@ -44,8 +54,17 @@ def episode(task, harness, backend, config, seed):
             if name == "finish":
                 if not isinstance(args, dict) or set(args) != {"answer"} or not isinstance(args["answer"], (str, int)):
                     raise ValueError("finish requires scalar answer")
-                if harness["verification_policy"] == "artifact_exists" and task.output_path and task.output_path not in files:
-                    raise ValueError("Required output artifact is missing")
+                if harness["verification_policy"] == "artifact_exists":
+                    output_paths = getattr(task, "output_paths", None)
+                    if output_paths is None:
+                        # Preserve the original single-artifact pilot contract.
+                        output_paths = (task.output_path,) if task.output_path else ()
+                    for path in output_paths:
+                        present = path in files
+                        activation_events.append({"event": "artifact_verification", "step": step,
+                                                  "path": path, "present": present})
+                        if not present:
+                            raise ValueError("Required output artifact is missing")
                 answer, reason = str(args["answer"]), "finished"
                 events.append({"tool": name, "args": args, "output": "finished"})
                 break
@@ -58,10 +77,14 @@ def episode(task, harness, backend, config, seed):
             events.append({"raw": text[:2048], "error": str(exc)})
             if errors > harness["recovery_policy"]:
                 reason = "tool_error"
+                activation_events.append({"event": "recovery_denied", "step": step, "errors": errors,
+                                          "allowance": harness["recovery_policy"]})
                 break
+            activation_events.append({"event": "recovery_continued", "step": step, "errors": errors,
+                                      "allowance": harness["recovery_policy"]})
         history.extend([{"role": "assistant", "content": text}, {"role": "user", "content": str(output)[:4096]}])
     elapsed = time.monotonic() - started
     if elapsed > config["task_seconds"]:
         reason = "time_limit"
-    return {"task_id": task.task_id, "family": task.family, "template_group": task.template_group, "success": reason == "finished" and task.grade(answer, files), "termination_reason": reason, "input_tokens": used_input, "output_tokens": used_output, "steps": len(events), "tool_errors": errors, "wall_seconds": elapsed, "events": events, "answer": answer}
-
+    return {"task_id": task.task_id, "family": task.family, "template_group": task.template_group, "success": reason == "finished" and task.grade(answer, files), "termination_reason": reason, "input_tokens": used_input, "output_tokens": used_output, "steps": len(events), "tool_errors": errors, "wall_seconds": elapsed, "events": events, "answer": answer,
+            "model_events": model_events, "activation_events": activation_events}

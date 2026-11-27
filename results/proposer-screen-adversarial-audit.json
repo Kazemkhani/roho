@@ -1,0 +1,12 @@
+{
+  "scope": "Six temporary mutations of the observed screen artifact; not exhaustive security validation",
+  "attacks": {
+    "changed_grade": "rejected",
+    "changed_ledger": "rejected",
+    "invented_harness": "rejected",
+    "whole_candidate_omission": "rejected",
+    "missing_model_identity": "rejected",
+    "source_replacement": "rejected"
+  },
+  "original_unchanged": true
+}

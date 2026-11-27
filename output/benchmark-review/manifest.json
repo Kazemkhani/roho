@@ -1,0 +1,586 @@
+{
+  "candidate_groups": 60,
+  "created_at": "2026-09-21T23:11:20.274764+00:00",
+  "group_allocation_note": "Only counts; main group assignment, sampling seeds and custody are not frozen.",
+  "groups": [
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.prefix_filter",
+      "independent_review": "pending",
+      "mechanism": "Select text lines by a literal prefix; preserve order.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.stable_unique",
+      "independent_review": "pending",
+      "mechanism": "Deduplicate complete lines while retaining first occurrence.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.token_substitution",
+      "independent_review": "pending",
+      "mechanism": "Replace whitespace-delimited tokens through a lookup map.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.section_extract",
+      "independent_review": "pending",
+      "mechanism": "Extract lines between exact delimiters, excluding markers.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.key_overlay",
+      "independent_review": "pending",
+      "mechanism": "Merge key/value files using explicit later-file precedence.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.quoted_csv",
+      "independent_review": "pending",
+      "mechanism": "Parse quoted CSV fields including embedded commas and quotes.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.relative_paths",
+      "independent_review": "pending",
+      "mechanism": "Normalize relative path segments while rejecting root escape.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.template_fill",
+      "independent_review": "pending",
+      "mechanism": "Substitute named placeholders without recursive expansion.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.line_patch",
+      "independent_review": "pending",
+      "mechanism": "Apply simultaneous zero-based line replacements.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.token_histogram",
+      "independent_review": "pending",
+      "mechanism": "Count whitespace-delimited tokens with case sensitivity.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.interleave",
+      "independent_review": "pending",
+      "mechanism": "Interleave unequal line streams with remaining tail retention.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "filesystem",
+      "group_id": "filesystem.run_length",
+      "independent_review": "pending",
+      "mechanism": "Encode maximal runs of equal adjacent lines.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "retrieval",
+      "group_id": "retrieval.owner_join",
+      "independent_review": "pending",
+      "mechanism": "Follow item owner identifiers across two relations.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 4,
+      "family": "retrieval",
+      "group_id": "retrieval.asof_event",
+      "independent_review": "pending",
+      "mechanism": "Retrieve the last eligible timestamp, breaking ties by event id.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "retrieval",
+      "group_id": "retrieval.parent_chain",
+      "independent_review": "pending",
+      "mechanism": "Return a node-to-root ancestry path in order.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "retrieval",
+      "group_id": "retrieval.alias_chain",
+      "independent_review": "pending",
+      "mechanism": "Follow alias indirection to a terminal value.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 4,
+      "family": "retrieval",
+      "group_id": "retrieval.reverse_tags",
+      "independent_review": "pending",
+      "mechanism": "Select records containing all requested tags.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 2,
+      "family": "retrieval",
+      "group_id": "retrieval.interval_lookup",
+      "independent_review": "pending",
+      "mechanism": "Resolve half-open interval membership, including no match.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 2,
+      "family": "retrieval",
+      "group_id": "retrieval.fallback",
+      "independent_review": "pending",
+      "mechanism": "Apply priority fallback while distinguishing null, empty and zero.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "retrieval",
+      "group_id": "retrieval.dependency_closure",
+      "independent_review": "pending",
+      "mechanism": "Compute transitive dependencies with shared descendants.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "retrieval",
+      "group_id": "retrieval.intersection",
+      "independent_review": "pending",
+      "mechanism": "Intersect identifiers across sources, ignoring duplicates.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "retrieval",
+      "group_id": "retrieval.version_state",
+      "independent_review": "pending",
+      "mechanism": "Apply ordered set/delete events to one record.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 2,
+      "family": "retrieval",
+      "group_id": "retrieval.permission",
+      "independent_review": "pending",
+      "mechanism": "Resolve explicit deny over any grant across group memberships.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 4,
+      "family": "retrieval",
+      "group_id": "retrieval.inherited_property",
+      "independent_review": "pending",
+      "mechanism": "Retrieve the nearest non-null ancestor property.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.weighted_mean",
+      "independent_review": "pending",
+      "mechanism": "Compute an exact weighted rational mean.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.tier_charge",
+      "independent_review": "pending",
+      "mechanism": "Apply progressive marginal quantity tiers.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.apportion",
+      "independent_review": "pending",
+      "mechanism": "Allocate integer units by largest remainder with identifier ties.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.affine_chain",
+      "independent_review": "pending",
+      "mechanism": "Compose ordered integer scale-and-offset transforms.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.compound",
+      "independent_review": "pending",
+      "mechanism": "Compute repeated rational multiplicative growth.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.relative_change",
+      "independent_review": "pending",
+      "mechanism": "Compute signed relative change as a reduced fraction.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.linear_solve",
+      "independent_review": "pending",
+      "mechanism": "Solve one-variable linear equations with signed coefficients.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.clock_elapsed",
+      "independent_review": "pending",
+      "mechanism": "Measure forward elapsed minutes across midnight.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.squared_distance",
+      "independent_review": "pending",
+      "mechanism": "Compute integer squared Euclidean distance.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "calculation",
+      "group_id": "calculation.break_even",
+      "independent_review": "pending",
+      "mechanism": "Find the smallest nonnegative integer satisfying a margin target.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 2,
+      "family": "calculation",
+      "group_id": "calculation.modular_time",
+      "independent_review": "pending",
+      "mechanism": "Find the first time satisfying two modular schedules.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 4,
+      "family": "calculation",
+      "group_id": "calculation.bounded_balance",
+      "independent_review": "pending",
+      "mechanism": "Apply updates with clamping after each step, not once at end.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.group_totals",
+      "independent_review": "pending",
+      "mechanism": "Aggregate all groups with stable sorted output keys.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.filter_sort",
+      "independent_review": "pending",
+      "mechanism": "Filter by two predicates, then sort with a tie breaker.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.left_join",
+      "independent_review": "pending",
+      "mechanism": "Preserve unmatched left rows and fill a null field.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.anti_join",
+      "independent_review": "pending",
+      "mechanism": "Find left identifiers with no matching right identifier.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 2,
+      "family": "table",
+      "group_id": "table.distinct_counts",
+      "independent_review": "pending",
+      "mechanism": "Count distinct values per group despite duplicate rows.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.argmax_ties",
+      "independent_review": "pending",
+      "mechanism": "Return every tied maximal row within each group.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.running_sum",
+      "independent_review": "pending",
+      "mechanism": "Compute prefix totals after timestamp/id sorting.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.pivot",
+      "independent_review": "pending",
+      "mechanism": "Aggregate a two-way grid and emit missing cells as zero.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.latest_record",
+      "independent_review": "pending",
+      "mechanism": "Deduplicate keys by timestamp and explicit tie rule.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.conditional_stats",
+      "independent_review": "pending",
+      "mechanism": "Compute group count and sum only for eligible rows.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.endpoint_delta",
+      "independent_review": "pending",
+      "mechanism": "Compute last-minus-first values within each group.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "table",
+      "group_id": "table.pooled_rate",
+      "independent_review": "pending",
+      "mechanism": "Sum counts before dividing; avoid averaging individual rates.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.invoice",
+      "independent_review": "pending",
+      "mechanism": "Join quantities/prices, apply tax, and write exact totals.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.stock_ledger",
+      "independent_review": "pending",
+      "mechanism": "Reconcile stock with signed movements and emit every SKU.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.budget_pick",
+      "independent_review": "pending",
+      "mechanism": "Greedily select ranked requests, skipping unaffordable items.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.route_cost",
+      "independent_review": "pending",
+      "mechanism": "Follow a linked route and join per-node costs.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.field_projection",
+      "independent_review": "pending",
+      "mechanism": "Apply a field allowlist and preserve missing fields as null.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.partition",
+      "independent_review": "pending",
+      "mechanism": "Split records into two output artifacts using a threshold.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.lot_allocation",
+      "independent_review": "pending",
+      "mechanism": "Allocate demand by expiry/id order with partial final lot.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.nested_overlay",
+      "independent_review": "pending",
+      "mechanism": "Apply dotted-key changes while preserving unrelated nested state.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.schedule_conflicts",
+      "independent_review": "pending",
+      "mechanism": "Join bookings/rooms and detect half-open interval overlaps.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.threshold_alerts",
+      "independent_review": "pending",
+      "mechanism": "Compare per-device last observations with device thresholds.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.bundle_summary",
+      "independent_review": "pending",
+      "mechanism": "Read files named by a manifest and aggregate by declared bucket.",
+      "review_instances": 6
+    },
+    {
+      "distinct_public_fixtures": 6,
+      "distinct_reference_outputs": 6,
+      "family": "multitool",
+      "group_id": "multitool.transfers",
+      "independent_review": "pending",
+      "mechanism": "Execute ordered transfers with insufficient-funds rejection.",
+      "review_instances": 6
+    }
+  ],
+  "groups_by_family": {
+    "calculation": 12,
+    "filesystem": 12,
+    "multitool": 12,
+    "retrieval": 12,
+    "table": 12
+  },
+  "illustrative_group_allocation": {
+    "dev": 10,
+    "test": 30,
+    "train": 20
+  },
+  "limits": [
+    "Separate solver code is not independent authorship or human review.",
+    "Sixty mechanism labels do not prove sixty independent solution structures.",
+    "Reference-interface traces use a scripted test double, never an LLM or optimizer.",
+    "The adapter is an object boundary, not evaluator-owned process isolation.",
+    "No model difficulty, stability, timing, efficacy or statistical power is established.",
+    "No protected final test has been generated, evaluated or opened."
+  ],
+  "main_test_instances_materialized": 0,
+  "model_episodes": 0,
+  "review_data_sha256": "ad3d2fb93158dfdfeb45cfaa05b1132a8ff3ef3c3472156906692f0973d8de96",
+  "review_negative_checks": 1080,
+  "review_reference_cases": 360,
+  "review_seed": 2026092202,
+  "software_tests_passed": 91,
+  "source_sha256": {
+    "benchmark/__init__.py": "55ed37b876f0768041d0a11782b99eaa85c2f82d9f334071ceaf152aa6bbdfdb",
+    "benchmark/adapter.py": "06a0a3089699116ebc8fd09345ddabaf4d776d4a7e68778bc52ffb49757d35fe",
+    "benchmark/catalog.py": "2434a05490d3d5a6d78706ec84f85019972f1c174c696f86dc1c7f71ba4c88b2",
+    "benchmark/contracts.py": "337364db2a281e3974bfaf0b6ec738ca821994cc27e563aa5b20994c9441bf5c",
+    "benchmark/generate.py": "91a358e506751152f8835316eac93ed89574eee16d3c326462720e6f8e907b3b",
+    "benchmark/reference.py": "5025865f206f3601ed7664b269b9568481653a11b980729a7c756acb4e50372d",
+    "roho/agent.py": "1d430ee4873eb0b7d84580be999c9b9828706deef5602d9ecfb2e719edc79843",
+    "scripts/audit_grouped_benchmark.py": "9a948f399e7a5e1753664c3d08df6f29135fb79e19dc6e4681059ab5a9d6c879",
+    "tests/test_grouped_benchmark.py": "1aa2eda83a5a84e958610675fa72905a079799c7a1f1bae7c12bdded42c43f00"
+  },
+  "status": "candidate benchmark; not independently reviewed or frozen"
+}

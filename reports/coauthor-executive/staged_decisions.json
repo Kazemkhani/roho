@@ -1,0 +1,107 @@
+[
+  {
+    "arm": "B",
+    "candidate_hash": "78e5d77271914641cd071828590e17795e4fb4a2006b4fbfc303598868cb372a",
+    "components": [
+      "tool_policy",
+      "verification_policy"
+    ],
+    "dev": {
+      "mean_tokens": 337,
+      "n": 5,
+      "success": 0.2
+    },
+    "eligible": false,
+    "iteration": 0,
+    "reason": "training_regression",
+    "regression": {
+      "lost": 2,
+      "previously_solved": 3,
+      "rate": 0.6666666666666666
+    },
+    "slot": 2,
+    "train": {
+      "mean_tokens": 285.4,
+      "n": 5,
+      "success": 0.2
+    }
+  },
+  {
+    "arm": "C",
+    "candidate_hash": "6d825ea0df719d3fb120622207094e1e672d94ae32a1481bb23462c9a65e6609",
+    "components": [
+      "system_prompt"
+    ],
+    "dev": {
+      "mean_tokens": 524.2,
+      "n": 5,
+      "success": 0.4
+    },
+    "eligible": false,
+    "iteration": 0,
+    "reason": "training_regression",
+    "regression": {
+      "lost": 1,
+      "previously_solved": 3,
+      "rate": 0.3333333333333333
+    },
+    "slot": 2,
+    "train": {
+      "mean_tokens": 522,
+      "n": 5,
+      "success": 0.4
+    }
+  },
+  {
+    "arm": "D",
+    "candidate_hash": "6d825ea0df719d3fb120622207094e1e672d94ae32a1481bb23462c9a65e6609",
+    "components": [
+      "system_prompt"
+    ],
+    "dev": {
+      "mean_tokens": 524.2,
+      "n": 5,
+      "success": 0.4
+    },
+    "eligible": false,
+    "iteration": 0,
+    "reason": "training_regression",
+    "regression": {
+      "lost": 1,
+      "previously_solved": 3,
+      "rate": 0.3333333333333333
+    },
+    "slot": 2,
+    "train": {
+      "mean_tokens": 522,
+      "n": 5,
+      "success": 0.4
+    }
+  },
+  {
+    "arm": "E",
+    "candidate_hash": "6d825ea0df719d3fb120622207094e1e672d94ae32a1481bb23462c9a65e6609",
+    "components": [
+      "system_prompt"
+    ],
+    "dev": {
+      "mean_tokens": 524.2,
+      "n": 5,
+      "success": 0.4
+    },
+    "eligible": false,
+    "iteration": 0,
+    "reason": "training_regression",
+    "regression": {
+      "lost": 1,
+      "previously_solved": 3,
+      "rate": 0.3333333333333333
+    },
+    "slot": 2,
+    "train": {
+      "mean_tokens": 522,
+      "n": 5,
+      "success": 0.4
+    }
+  }
+]

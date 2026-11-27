@@ -1,0 +1,378 @@
+{
+  "checked_at": "2026-09-22T00:24:13.748Z",
+  "scope": "Existing-results HTML refresh; no new model run",
+  "tests": 125,
+  "pilot_audits": [
+    {
+      "label": "Original",
+      "archive": "results/roho-smoke-results.zip",
+      "archive_sha256": "4d0eafcb592394c8e61868537de1eb7b13de0ffb311f6e2582757e9b1f81efbd",
+      "source_sha256": null,
+      "freeze_sha256": "e7f82d744dbf75802ddd34ea9bf3bd513337529af27b712f2cf48e67d4abd228",
+      "arms": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 30,
+      "slots": 3,
+      "valid": 0,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 3,
+      "test_n": 5,
+      "mean_task_tokens": 602.6,
+      "completed_calls": 84,
+      "completed_tokens": 20830
+    },
+    {
+      "label": "Contract",
+      "archive": "results/roho-contract-smoke-results.zip",
+      "archive_sha256": "6b5b45b09735ea57b39b5351350ff25807ba533ad6c302adb2bb73f7fa433a3b",
+      "source_sha256": "ba32136cc39d63ac98cd98d451d07324af55ee79ab0240c158c0d63244f0eae4",
+      "freeze_sha256": "a7fe75fbe85d400c613b972fec5201843714b15b0851e2fbf07903742b10c91b",
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 90,
+      "slots": 12,
+      "valid": 3,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 6,
+      "test_n": 10,
+      "mean_task_tokens": 599.6,
+      "completed_calls": 240,
+      "completed_tokens": 62672
+    },
+    {
+      "label": "Finite label",
+      "archive": "results/roho-enum-smoke-results.zip",
+      "archive_sha256": "e04f3f32c40784eb6e5e6b219281f9815e7a1afda78e3202d975fe15db6ffd80",
+      "source_sha256": "93a174bc377727e34c36f3a5c8527e463364bcc273ff41626121e41d977b5bb4",
+      "freeze_sha256": "3b2b1ac20769121df73884c2d1036fa1c88d45408aca7de2d17d62a36f7332d0",
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 120,
+      "slots": 12,
+      "valid": 6,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 4,
+      "test_n": 10,
+      "mean_task_tokens": 698.2,
+      "completed_calls": 336,
+      "completed_tokens": 87641
+    },
+    {
+      "label": "Staged",
+      "archive": "results/roho-staged-smoke-results.zip",
+      "archive_sha256": "7180e605f1fa75101a2aa126964f90eb9e50705ea06cd164aba984c084b197ab",
+      "source_sha256": "4fa65c7194c7ef65987ea6cca87c095b3d3a351b099f5be02c71026669cd3c87",
+      "freeze_sha256": "3687434ef59b1a75c99915e596a739bb39130891836fc2f31ce7fa2830067316",
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "independently_regraded_episodes": 100,
+      "slots": 12,
+      "valid": 4,
+      "directed_gate_entries": 0,
+      "promotions": 0,
+      "test_solved": 6,
+      "test_n": 10,
+      "mean_task_tokens": 599.1,
+      "completed_calls": 271,
+      "completed_tokens": 69185
+    }
+  ],
+  "screen_audit": {
+    "audit": "passed_completed",
+    "archive_sha256": "753fae6ac3bd1c1ac5d32da2d2558dc684834a9ec3e0d766d151c43fe933a15c",
+    "source_sha256": "812358c1c99d0c0a800c577fa937a87491a332e5267f6445b388144656b5c300",
+    "phases": [
+      {
+        "phase": "baseline",
+        "returncode": 0,
+        "started_unix": 1790035142.1425765,
+        "status": "completed",
+        "wall_seconds": 114.10954357700001
+      },
+      {
+        "phase": "propose-small",
+        "returncode": 0,
+        "started_unix": 1790035256.252705,
+        "status": "completed",
+        "wall_seconds": 42.494876997999995
+      },
+      {
+        "phase": "propose-large",
+        "returncode": 0,
+        "started_unix": 1790035298.748051,
+        "status": "completed",
+        "wall_seconds": 269.2762029759999
+      },
+      {
+        "phase": "evaluate",
+        "returncode": 0,
+        "started_unix": 1790035568.0256746,
+        "status": "completed",
+        "wall_seconds": 145.46013185699996
+      }
+    ],
+    "episodes_regraded": 80,
+    "completed_calls": 198,
+    "completed_tokens": 56901,
+    "conservative_charged_tokens": 56901,
+    "unfinished_calls": [],
+    "unattributed_completed_calls": [],
+    "tokens_by_role": {
+      "baseline": 12086,
+      "propose-small": 7338,
+      "propose-large": 8996,
+      "evaluate": 28481
+    },
+    "forward_only_diagnostics": [
+      {
+        "phase": "baseline",
+        "input_tokens": 36,
+        "seconds": 0.6111259890000156,
+        "metering": "separate; not reserved"
+      },
+      {
+        "phase": "propose-small",
+        "input_tokens": 36,
+        "seconds": 0.25807258800000454,
+        "metering": "separate; not reserved"
+      },
+      {
+        "phase": "propose-large",
+        "input_tokens": 36,
+        "seconds": 0.6936420529999623,
+        "metering": "separate; not reserved"
+      },
+      {
+        "phase": "evaluate",
+        "input_tokens": 36,
+        "seconds": 0.25580185399996935,
+        "metering": "separate; not reserved"
+      }
+    ],
+    "known_forward_input_tokens_outside_ledger": 144,
+    "slots": [
+      {
+        "configuration": "propose-small",
+        "slot": 0,
+        "status": "proposal_abstained",
+        "diagnosis": "tool_argument",
+        "candidate_sha256": null
+      },
+      {
+        "configuration": "propose-small",
+        "slot": 1,
+        "status": "valid",
+        "diagnosis": "tool_argument",
+        "candidate_sha256": "f2f3f80b1fac5efb91b43da2b5079341855d897983afa27270bd626efbafa529"
+      },
+      {
+        "configuration": "propose-small",
+        "slot": 2,
+        "status": "valid",
+        "diagnosis": "tool_argument",
+        "candidate_sha256": "0af7b9b46c31ef8c372d5026b4dc29bc86c6ed5eff41d635f7d0d60f996ec051"
+      },
+      {
+        "configuration": "propose-large",
+        "slot": 0,
+        "status": "valid",
+        "diagnosis": "tool_argument",
+        "candidate_sha256": "f586339a8b04ef6509d6abce7e93c920e09fdb8e63fbe6672d73f95f573c1b3b"
+      },
+      {
+        "configuration": "propose-large",
+        "slot": 1,
+        "status": "valid",
+        "diagnosis": "tool_argument",
+        "candidate_sha256": "6b767e16ad48dde3105cb7b53674f1f663957c1c4a10fa10aec1a6664b3db84c"
+      },
+      {
+        "configuration": "propose-large",
+        "slot": 2,
+        "status": "valid",
+        "diagnosis": "tool_argument",
+        "candidate_sha256": "c24869e125ea0bb178c2c2f6096d73fd48de54b0824677705c35b0ba75628449"
+      }
+    ],
+    "summary": {
+      "baseline": {
+        "mean_tokens": 602.2,
+        "n": 10,
+        "success": 0.6
+      },
+      "candidate_results": [
+        {
+          "activated_components": [
+            "system_prompt"
+          ],
+          "candidate_sha256": "f2f3f80b1fac5efb91b43da2b5079341855d897983afa27270bd626efbafa529",
+          "configuration": "propose-small",
+          "feasibility_signal": false,
+          "reason": "training_regression",
+          "slot": 1,
+          "training": {
+            "mean_tokens": 468.8,
+            "n": 10,
+            "success": 0.4
+          },
+          "training_losses": {
+            "lost": 2,
+            "previously_solved": 6,
+            "rate": 0.3333333333333333
+          },
+          "training_useful": false
+        },
+        {
+          "activated_components": [
+            "system_prompt"
+          ],
+          "candidate_sha256": "0af7b9b46c31ef8c372d5026b4dc29bc86c6ed5eff41d635f7d0d60f996ec051",
+          "configuration": "propose-small",
+          "feasibility_signal": false,
+          "reason": "training_regression",
+          "slot": 2,
+          "training": {
+            "mean_tokens": 324.4,
+            "n": 10,
+            "success": 0.2
+          },
+          "training_losses": {
+            "lost": 4,
+            "previously_solved": 6,
+            "rate": 0.6666666666666666
+          },
+          "training_useful": false
+        },
+        {
+          "activated_components": [
+            "system_prompt"
+          ],
+          "candidate_sha256": "f586339a8b04ef6509d6abce7e93c920e09fdb8e63fbe6672d73f95f573c1b3b",
+          "configuration": "propose-large",
+          "feasibility_signal": false,
+          "reason": "training_regression",
+          "slot": 0,
+          "training": {
+            "mean_tokens": 559.9,
+            "n": 10,
+            "success": 0.3
+          },
+          "training_losses": {
+            "lost": 3,
+            "previously_solved": 6,
+            "rate": 0.5
+          },
+          "training_useful": false
+        },
+        {
+          "activated_components": [
+            "system_prompt"
+          ],
+          "candidate_sha256": "6b767e16ad48dde3105cb7b53674f1f663957c1c4a10fa10aec1a6664b3db84c",
+          "configuration": "propose-large",
+          "feasibility_signal": false,
+          "reason": "training_regression",
+          "slot": 1,
+          "training": {
+            "mean_tokens": 447,
+            "n": 10,
+            "success": 0.3
+          },
+          "training_losses": {
+            "lost": 3,
+            "previously_solved": 6,
+            "rate": 0.5
+          },
+          "training_useful": false
+        },
+        {
+          "activated_components": [
+            "system_prompt"
+          ],
+          "candidate_sha256": "c24869e125ea0bb178c2c2f6096d73fd48de54b0824677705c35b0ba75628449",
+          "configuration": "propose-large",
+          "feasibility_signal": false,
+          "reason": "training_regression",
+          "slot": 2,
+          "training": {
+            "mean_tokens": 441.6,
+            "n": 10,
+            "success": 0.4
+          },
+          "training_losses": {
+            "lost": 2,
+            "previously_solved": 6,
+            "rate": 0.3333333333333333
+          },
+          "training_useful": false
+        }
+      ],
+      "completed_tokens": 56901,
+      "conservative_charged_tokens": 56901,
+      "development_or_test_opened": false,
+      "feasibility_by_configuration": {
+        "propose-large": false,
+        "propose-small": false
+      },
+      "ledger_head": "9de5f2c6558e852f849560199274a2a01114a0f51ad07399fc79d10377a4df4e",
+      "main_study": false,
+      "promotions": 0,
+      "stage": "training_only_proposer_screen_v1",
+      "unfinished_calls": []
+    },
+    "limits": "Training-only synthetic screen. Forward-only preflight diagnostic work is outside the generation reservation ledger; timing and reconstructable input counts are reported separately. Shared fixture specification; not independent benchmark design, full tool replay, generalization, gate efficacy or trace authenticity."
+  },
+  "episodes_regraded": 420,
+  "changed_blocks": [
+    "title",
+    "technical_summary",
+    "definitions",
+    "staged_result",
+    "staged_costs",
+    "pilot_chronology",
+    "limitations",
+    "implementation_update",
+    "manuscript_progress",
+    "recommendation",
+    "coauthor_questions",
+    "reproducibility"
+  ],
+  "added_blocks": [
+    "proposer_screen_result",
+    "proposer_screen_chart_block",
+    "proposer_screen_exact",
+    "proposer_screen_table_block",
+    "proposer_screen_mechanism",
+    "proposer_screen_design",
+    "proposer_screen_accounting",
+    "prior_pilots_boundary"
+  ],
+  "historical_datasets_unchanged": true,
+  "historical_visuals_unchanged": true,
+  "query_sha256": "29b263f84cef49688fc68a3565218cd2f8862728f28d16e45090a849f583b702",
+  "screen_source_sha256": "812358c1c99d0c0a800c577fa937a87491a332e5267f6445b388144656b5c300",
+  "manuscript_screen_integration": false,
+  "not_submission_ready": true
+}

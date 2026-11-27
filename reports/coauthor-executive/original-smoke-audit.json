@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "artifact": "results/roho-smoke-results.zip",
+  "archive_bytes": 34514,
+  "episodes": 30,
+  "completed_calls": 84,
+  "completed_tokens": 20830,
+  "model_call_seconds": 80.41223572900026,
+  "arms": [
+    "A",
+    "C",
+    "D",
+    "E"
+  ],
+  "test_tasks_per_arm": 5,
+  "test_successes_per_arm": 3,
+  "accepted_mutations": 0,
+  "distinct_final_harnesses": 1,
+  "note": "Descriptive feasibility evidence; no inferential or safety claim."
+}

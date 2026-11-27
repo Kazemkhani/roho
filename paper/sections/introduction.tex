@@ -1,0 +1,39 @@
+\section{Introduction}
+An agent's behavior depends on more than model weights. Instructions, tool
+interfaces, context selection, stopping rules and recovery logic determine
+which observations reach the model and which actions it can take. We call
+this surrounding mechanism a \emph{harness}. Optimizing a harness while holding
+the model fixed creates an experimentally accessible way to study agent
+adaptation without attributing changes to additional model training.
+
+The practical objective is not simply a larger mean task score. A company
+may depend on capabilities already present in a deployed agent, face a finite
+inference budget, and need a traceable justification for changing its runtime.
+A candidate can improve average success by solving new tasks while losing old
+ones. It can also consume more computation, or change a configuration without
+altering any behavior exercised by the evaluation. These are separate outcomes,
+not interchangeable evidence of progress.
+
+Recent work already studies automatic harness evolution and regression-aware
+repair~\citep{selfharness,harnessfix,harnesslens}. Our research question is
+therefore narrower: \emph{under common proposal and resource constraints, does
+forbidding observed task-level development regressions reduce final unseen-task
+regressions compared with an aggregate non-decrease gate?} The central contrast
+changes the acceptance predicate, not the base model. Supporting comparisons
+vary failure-directed component selection and the number of editable components.
+
+The intended contribution is controlled empirical evidence and an auditable
+evaluation artifact, conditional on actually exercising that contrast. We do
+not claim a first self-improving harness, a new safety guarantee, or superiority
+over faithfully reproduced external systems. The current evidence instead
+establishes an important feasibility limitation: the completed pilots did not
+produce a directed candidate that cleared the common eligibility conditions.
+Reporting identical final harnesses as proof of low-regression optimization
+would confuse absence of modification with successful preservation.
+
+This draft makes three preparatory contributions: an explicit mechanism and
+measurement contract; elementary statements distinguishing finite-set retention
+from population risk; and a reconciled record of unsuccessful feasibility runs.
+The principal empirical study remains to be completed. The paper's final
+conclusion must follow that evidence, including a null or adverse result if
+observed, rather than treating a positive improvement as a publication target.

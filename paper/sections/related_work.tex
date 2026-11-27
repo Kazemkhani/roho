@@ -1,0 +1,45 @@
+\section{Related work and claim boundaries}
+\paragraph{Automated agent and prompt design.}
+Automated Design of Agentic Systems searches code-defined agents using a
+meta-agent and an archive~\citep{adas}. AFlow searches code-represented workflows
+with execution feedback~\citep{aflow}. GEPA reflects on trajectories and evolves
+prompt modules, combining complementary candidates~\citep{gepa}. These works
+precede any claim that an outer language-model loop can optimize instructions
+or agent structure. Our constrained configuration language is less expressive
+than arbitrary program search; this is an experimental control, not a claim
+of greater generality.
+
+\paragraph{Harness repair and verification.}
+Self-Harness mines weaknesses, proposes minimal edits and performs regression
+validation~\citep{selfharness}. HarnessFix aligns traces with harness artifacts,
+then applies scoped repairs and regression-aware validation~\citep{harnessfix}.
+HarnessBank combines a semantic candidate bank with gated screening
+~\citep{harnessbank}. Neither failure-to-component mapping nor regression
+protection alone is sufficient novelty for \roho.
+
+HarnessLens is particularly close: it selects behavior-relevant verification
+tasks and uses attributed evidence when deciding promotions~\citep{harnesslens}.
+Its behavior-aware versus metric-only verification contrast overlaps with the
+broad motivation here. ROHO's proposed task gate instead uses raw paired binary
+outcomes from an immutable evaluator, without model-based attribution of which
+losses were caused by a patch. This concrete difference is not automatically
+a sufficient contribution. The final paper needs to explain what the controlled
+comparison adds, and must not imply that HarnessLens was reproduced by our
+home-built arms.
+
+\paragraph{Evaluation validity.}
+\citet{rethinking} question whether harness evolution outperforms simple
+task-time search when feedback and computation are considered, and evaluate
+held-out generalization. Accordingly, task-time savings and search expenditure
+are reported separately. An overall efficiency-superiority claim would require
+a matched task-time scaling baseline, which has not been run here. Adaptive
+reuse of development feedback also differs from independent testing
+~\citep{dwork}. A final test opened only after harness freezing is necessary
+for our intended measurement, but is not enough to establish generalization
+when splits share the same solution templates.
+
+This is a targeted, version-pinned review, not a systematic search or proof of
+priority. The compared papers provide context, not substitute results for the
+unfinished ROHO study. Bibliographic metadata were checked against primary
+pages on 22 September 2026; implementation-reading scope is retained in the
+research audit notes.

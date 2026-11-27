@@ -1,6 +1,9 @@
 # ROHO experimental protocol v0.1
 
-Status: prospective draft, 19 September 2026. No ROHO experiments have run. Numerical settings below are proposed design choices, not measured results. Freeze v1 after a disjoint feasibility pilot and before accessing main-test outcomes.
+Status: prospective main-study draft, originally 19 September 2026. Small exploratory
+GPU smokes have since run; see results/ and IMPLEMENTATION_STATUS.md. No main study
+has run. Numerical settings below remain proposed design choices, not measured results.
+Freeze v1 after a disjoint feasibility pilot and before accessing main-test outcomes.
 
 Implementation update: the user selected free Kaggle compute. The repository now includes an exploratory pilot; consult IMPLEMENTATION_STATUS.md for differences from this prospective main protocol. Mock unit tests are software validation, not ROHO LLM results.
 
@@ -49,6 +52,14 @@ Main benchmark: 300 procedurally instantiated deterministic tool tasks, split in
 Use virtual filesystem and constrained operations initially; do not expose the user's shell. This intentionally replaces the proposed unrestricted shell category. The scope is tool-agent reliability, not general terminal proficiency.
 
 Split by **template groups / solution structure**, not only numeric seeds or filenames. Aim for at least 12 independently authored template groups per family: four optimization groups with six instances each, two development groups with six instances each, and six test groups with four instances each. Pilot templates are separate. These 60 groups are a design target requiring audit, not currently existing data. Report both task and group counts; templated instances are not independent research problems.
+
+Development update, 22 September: benchmark/ now contains 60 candidate mechanisms,
+separate reference algorithms and an adversarially tested evaluator. This does not
+fulfill independent authorship/review or establish 60 independent structures.
+benchmark/REVIEW.md identifies cross-family overlap that may require merging groups
+or joint split constraints. The review fixtures are public software-validation
+examples; no protected main-test data are materialized. Final group counts and
+allocation must reflect that review rather than forcing the proposed count.
 
 The proposer sees optimization prompts, tool traces, public error codes and final training grades, but not hidden expected answers. Gate cases and traces stay in an evaluator-owned process. Proposer receives promotion decisions, not task-specific gate errors. The final test is inaccessible to the proposer, candidate runtime, analyst dashboards and tuning scripts until all final candidates and analysis code are frozen. A filename such as `hidden_test.json` does not itself enforce isolation.
 
